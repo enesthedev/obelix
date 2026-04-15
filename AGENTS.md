@@ -28,6 +28,7 @@ These rules win over the generic guidelines below when they conflict.
 - 0002: `DESIGN.md` and the tokens in `resources/css/app.css` are the only design source. Tokens only, no raw palette or hex classes, light theme only.
 - 0003: third-party keys live in encrypted settings classes (`app/Settings`), never `.env` or page props. Check permissions (`app/Enums/Permission.php`), never role names.
 - 0004: no hard-coded UI text: `t()` from `@/lib/i18n` in React, `__()` in PHP, English text as the key, Turkish in `lang/tr.json` (signed-out) or `lang/dashboard/tr.json` (signed-in). Page (GET) routes, public and signed-in, are marked `->translate()` (enesthedev/translated-routes) with URIs in `lang/{locale}/routes.php`; link to them with `route('name')` in PHP and `useLocalizedRoute(...)` in React.
+- 0005: the first account is made on the setup screen and is the super admin (`admin`, locked, every permission). Roles are data, edited on the Users page; permissions stay in the enum. Delegation stays within the actor's own permissions (`User::canGrant`, `canAssign`, `canManage`), checked on the server and hidden in the UI.
 
 ## Worktrees
 

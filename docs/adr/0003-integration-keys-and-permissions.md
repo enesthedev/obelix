@@ -1,6 +1,6 @@
 # 0003: Integration keys live in encrypted settings, access goes through permissions
 
-Status: Accepted (2026-12-10)
+Status: Accepted (2026-12-10), amended by [0005](0005-users-roles-and-setup.md): roles are edited in the app and the first account is made on the setup screen
 
 ## Context
 

@@ -13,6 +13,7 @@
 
 - **A current stack:** Laravel 13, PHP 8.4, Inertia 3, React 19, TypeScript, Tailwind CSS 4, Pest 5 and Vite+.
 - **Auth:** registration, password reset, email verification, two-factor authentication and passkeys.
+- **Users and roles:** a first-run setup screen creates the super admin; the Users page lists, searches, adds and edits accounts, and roles with their permissions are edited in the app. Nobody can hand out more than they hold.
 - **Rules from the first prompt:** [Laravel Boost](https://laravel.com/docs/boost) turns the project rules into instructions and skills for Claude Code, Codex, Amp, Factory and Grok.
 - **Your language:** agents reply in the language you write in. Code stays in English.
 - **English and Turkish built in:** every string is translatable, the account picks its language, and every page gets its own URL per language (`/dashboard`, `/tr/panel`) with hreflang links on public pages.
@@ -31,7 +32,7 @@ composer setup
 composer dev
 ```
 
-`composer setup` installs dependencies, creates the database, generates the agent files and turns on the Git hook.
+`composer setup` installs dependencies, creates the database, generates the agent files and turns on the Git hook. On the first visit the app opens its setup screen: the account you create there is the super admin.
 
 ## Make it yours
 
