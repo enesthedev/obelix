@@ -18,7 +18,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             <Head title={t('Forgot password')} />
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="text-sm font-medium text-positive">
                     {status}
                 </div>
             )}
@@ -59,7 +59,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
+                <div className="space-x-1 text-sm text-muted-foreground">
                     <span>{t('Or, return to')}</span>
                     <TextLink href={login()}>{t('log in')}</TextLink>
                 </div>

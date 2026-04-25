@@ -76,6 +76,7 @@ A typical data page (the starter dashboard ships empty):
 ```
 
 - App pages sit in a **centered column** of Ghost 5's dashboard width: `mx-auto w-full max-w-[1230px]`, gutter 20px, 48px from 800px (Ghost's side padding). Forms and reading content inside may be narrower (`max-w-xl`).
+- **Signed-out pages** (`layouts/auth/auth-split-layout.tsx`): from `lg` a `bg-muted` panel with a right hairline takes 5/12 of the width, the app name at its top left and the mark large in its centre; the form column holds the mark and name (phones only) and the language switcher in a top row, then a left-aligned 360px column with the 32px/700 page title, a 14px muted description and the form. Below `lg` the panel goes.
 - Sidebar (Ghost's classic one): the logo and app name with a search icon on the right; navigation groups from `resources/js/navigation.ts`, separated by 32px of space with no visible group names; at the bottom the avatar with a chevron (the account menu) and a settings gear on the right. Nav rows 36px, 14.5px, 18px icons, `gap-3.5`; text at 80% ink, hover full ink, no row background. The active row is semibold full ink with an ink icon, no background, accent colour or indicator bar.
 
 ## Components

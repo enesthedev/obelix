@@ -1,5 +1,5 @@
 import { PageTransition } from '@/components/page-transition';
-import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
+import AuthLayoutTemplate from '@/layouts/auth/auth-split-layout';
 import { useTranslation } from '@/lib/i18n';
 
 export default function AuthLayout({

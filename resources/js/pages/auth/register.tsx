@@ -108,7 +108,7 @@ export default function Register({ passwordRules }: Props) {
                             </Button>
                         </div>
 
-                        <div className="text-center text-sm text-muted-foreground">
+                        <div className="text-sm text-muted-foreground">
                             {t('Already have an account?')}{' '}
                             <TextLink href={login()} tabIndex={6}>
                                 {t('Log in')}
