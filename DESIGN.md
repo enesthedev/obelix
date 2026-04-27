@@ -98,6 +98,11 @@ A typical data page (the starter dashboard ships empty):
 - **Skeletons:** `skullet` (`Skeleton` with a sample in the final shape, `SkeletonBox` for charts), tokens `--skullet-*` in `app.css`. Every deferred block loads this way, never as a spinner. `components/ui/skeleton.tsx` is a flat `bg-primary/10` pulse for anything outside skullet.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.
 
+## Long-form content
+
+- **`.rich-text`** (`app.css`) styles written content, in the editor and on the page that shows it alike: 16px body (not the UI's 13px), line height 1.7, 1.25em between blocks; headings 600 with −0.02em tracking at 24 / 20 / 16px (the page title stays the only h1); links underlined in ink; blockquotes muted behind a 2px `border-default` rule; images `rounded-md`, full width or floated at 45% beside the text from `sm`.
+- **Full-page editor** (`components/editor/editor-page.tsx`): no app shell. A 56px sticky header with a hairline (back link, save state, language tabs, SEO, actions) inside the 1230px column; the writing sits in a 720px column under it with a 32px/700 title (40px from `sm`). Formatting menus are popovers (`bg-popover`, `rounded-md border shadow-md`, 32px tools); the "+" block button is a 32px outlined circle beside an empty line.
+
 ## Motion
 
 Built with `motion` (`motion/react`); shared values live in `resources/js/lib/motion.ts`.

@@ -9,5 +9,7 @@ parameters:
         - config/
         - database/
         - routes/
+        # Fixtures use the app's traits that no app model uses yet (HasRichContent).
+        - tests/Fixtures/
 
     level: 7

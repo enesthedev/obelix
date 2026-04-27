@@ -178,3 +178,129 @@
         }
     }
 }
+
+@layer components {
+    /*
+     * Long-form content: the editor's writing surface and the page that shows RichText::html()
+     * look the same (DESIGN.md, Long-form content). The body reads at 16px, unlike the 13px UI.
+     */
+    .rich-text {
+        color: var(--color-foreground);
+        font-size: 1rem;
+        line-height: 1.7;
+        letter-spacing: 0;
+        overflow-wrap: break-word;
+        /* Holds the floated images of the left and right layouts. */
+        display: flow-root;
+
+        & > * + * {
+            margin-top: 1.25em;
+        }
+
+        & h2,
+        & h3,
+        & h4 {
+            margin-top: 2em;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+
+        & h2 {
+            font-size: 1.5rem;
+        }
+
+        & h3 {
+            font-size: 1.25rem;
+        }
+
+        & h4 {
+            font-size: 1rem;
+        }
+
+        & img {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+        }
+
+        /* An image's layout (`data-layout`): from `sm` it floats at 45% with the text beside it. */
+        @media (width >= 40rem) {
+            & img[data-layout] {
+                width: 45%;
+                margin-top: 0.35em;
+                margin-bottom: 1em;
+            }
+
+            & img[data-layout='left'] {
+                float: left;
+                margin-right: 2rem;
+            }
+
+            & img[data-layout='right'] {
+                float: right;
+                margin-left: 2rem;
+            }
+
+            & hr {
+                clear: both;
+            }
+        }
+
+        & strong {
+            font-weight: 600;
+        }
+
+        & a {
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        & ul,
+        & ol {
+            padding-left: 1.5rem;
+        }
+
+        & ul {
+            list-style: disc;
+        }
+
+        & ol {
+            list-style: decimal;
+        }
+
+        & li + li {
+            margin-top: 0.5em;
+        }
+
+        & blockquote {
+            padding-left: 1.25rem;
+            border-left: 2px solid var(--color-border-default);
+            color: var(--color-muted-foreground);
+        }
+
+        & hr {
+            border: 0;
+            border-top: 1px solid var(--color-border);
+            margin-block: 2.5rem;
+        }
+    }
+
+    /* The editor: the empty prompt, a picked image, and one still uploading. */
+    .tiptap p.is-editor-empty:first-child::before {
+        content: attr(data-placeholder);
+        float: left;
+        height: 0;
+        pointer-events: none;
+        color: var(--color-muted-foreground);
+    }
+
+    .tiptap img.ProseMirror-selectednode {
+        outline: 2px solid var(--color-ring);
+        outline-offset: 2px;
+    }
+
+    .tiptap img[src^='blob:'] {
+        opacity: 0.5;
+    }
+}

@@ -55,6 +55,7 @@ These rules win over the generic guidelines below when they conflict.
 - Use design tokens (`bg-background`, `text-muted-foreground`), not raw palette or hex classes.
 - App pages sit in a centered column capped at 1230px, like Ghost Admin's dashboard. Auth and reading pages may be narrower.
 - Every screen works on mobile and has loading, empty and error states.
+- Written content (posts, pages, descriptions) uses the Tiptap editor in `resources/js/components/editor` with `HasRichContent`; follow the `rich-text-editor` skill.
 
 ## Verification
 

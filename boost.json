@@ -24,6 +24,7 @@
         "inertia-react-development",
         "tailwindcss-development",
         "translated-routes-development",
+        "rich-text-editor",
         "ship"
     ]
 }

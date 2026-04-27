@@ -18,8 +18,11 @@
         "laravel/tinker": "^3.0",
         "laravel/wayfinder": "^0.1.14",
         "spatie/laravel-analytics": "^5.8",
+        "spatie/laravel-medialibrary": "^11.23",
         "spatie/laravel-permission": "^8.6",
-        "spatie/laravel-settings": "^3.10"
+        "spatie/laravel-settings": "^3.10",
+        "spatie/laravel-translatable": "^6.15",
+        "ueberdosis/tiptap-php": "^2.2"
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
