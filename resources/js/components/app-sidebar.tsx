@@ -8,9 +8,6 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarHeader,
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
     SidebarRail,
     SidebarTrigger,
 } from '@/components/ui/sidebar';
@@ -24,6 +21,7 @@ import { useNavigation } from '@/navigation';
 import { useLocalizedRoute } from '@/lib/i18n';
 import dashboard from '@/routes/dashboard';
 
+/** Full-height side navigation with a hairline on the right, Ghost's classic sidebar (DESIGN.md: Layout). */
 export function AppSidebar() {
     const dashboardRoute = useLocalizedRoute(dashboard);
     const navigation = useNavigation();
@@ -31,34 +29,29 @@ export function AppSidebar() {
 
     return (
         <Sidebar collapsible="icon">
-            <SidebarHeader className="gap-4 px-2 pt-4">
+            <SidebarHeader className="px-6 pt-7 pb-0 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:pt-4">
                 <div className="flex items-center gap-2 group-data-[collapsible=icon]:flex-col">
-                    <SidebarMenu className="min-w-0 flex-1">
-                        <SidebarMenuItem>
-                            <SidebarMenuButton
-                                asChild
-                                className="h-9 gap-2.5 px-1 group-data-[collapsible=icon]:p-1! hover:bg-transparent active:bg-transparent"
-                            >
-                                <Link href={dashboardRoute()} prefetch>
-                                    <AppLogo />
-                                </Link>
-                            </SidebarMenuButton>
-                        </SidebarMenuItem>
-                    </SidebarMenu>
+                    <Link
+                        href={dashboardRoute()}
+                        prefetch
+                        className="flex min-w-0 flex-1 items-center gap-2 rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:[&>span:last-child]:hidden"
+                    >
+                        <AppLogo />
+                    </Link>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <SidebarTrigger className="size-8 shrink-0 text-muted-foreground hover:text-foreground" />
+                            <SidebarTrigger className="hidden size-8 shrink-0 text-muted-foreground group-data-[collapsible=icon]:flex hover:text-foreground" />
                         </TooltipTrigger>
                         <TooltipContent side="right">
                             {t('Toggle sidebar')}{' '}
                             <kbd className="ml-1 opacity-70">⌘B</kbd>
                         </TooltipContent>
                     </Tooltip>
+                    <CommandPalette />
                 </div>
-                <CommandPalette />
             </SidebarHeader>
 
-            <SidebarContent className="gap-4 pt-3">
+            <SidebarContent className="gap-8 px-4 pt-8 pb-2 group-data-[collapsible=icon]:px-2">
                 {navigation.main.map((group, index) => (
                     <NavMain
                         key={group.label ?? index}
@@ -68,7 +61,7 @@ export function AppSidebar() {
                 ))}
             </SidebarContent>
 
-            <SidebarFooter className="gap-2 pb-3">
+            <SidebarFooter className="gap-0 px-6 pt-3 pb-6 group-data-[collapsible=icon]:p-2">
                 <NavUser />
             </SidebarFooter>
             <SidebarRail />

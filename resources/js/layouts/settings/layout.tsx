@@ -15,7 +15,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 description={t('Manage your profile and account settings')}
                 tabs={navigation.settings}
             />
-            <div className="px-4 py-8 md:px-8">
+            <div className="pb-10">
                 <PageTransition>
                     <section className="max-w-xl space-y-12">
                         {children}

@@ -32,7 +32,7 @@ export default function Integrations({ analytics }: Props) {
                 description={t('Connect the services your app reads from')}
             />
 
-            <div className="max-w-xl space-y-6 px-4 py-8 md:px-8">
+            <div className="max-w-xl space-y-6 py-8">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
                         variant="small"

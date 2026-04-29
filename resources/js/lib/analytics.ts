@@ -49,6 +49,8 @@ export type Translate = (
 
 export type Formats = {
     integer: (n: number) => string;
+    /** One decimal place: "2.4" */
+    decimal: (n: number) => string;
     percent: (n: number) => string;
     duration: (seconds: number) => string;
     /** "Dec 3" */
@@ -73,6 +75,10 @@ export function formats(locale: string, t: Translate): Formats {
     const integerFormat = new Intl.NumberFormat(locale, {
         maximumFractionDigits: 0,
     });
+    const decimalFormat = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+    });
     const percentFormat = new Intl.NumberFormat(locale, {
         style: 'percent',
         minimumFractionDigits: 1,
@@ -86,6 +92,7 @@ export function formats(locale: string, t: Translate): Formats {
         day: (date) => dayFormat.format(date),
         days: (from, to) => dayFormat.formatRange(from, to),
         integer: (n) => integerFormat.format(Math.round(n)),
+        decimal: (n) => decimalFormat.format(n),
         percent: (n) => percentFormat.format(n),
         duration: (seconds) => {
             const s = Math.round(seconds);

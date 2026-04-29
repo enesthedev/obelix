@@ -12,11 +12,32 @@
         'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
         'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --radius-2xl: calc(var(--radius) + 4px);
-    --radius-xl: var(--radius);
-    --radius-lg: var(--radius);
-    --radius-md: calc(var(--radius) - 2px);
-    --radius-sm: calc(var(--radius) - 4px);
+    --radius-2xl: 16px;
+    --radius-xl: 12px;
+    --radius-lg: 8px;
+    --radius-md: 6px;
+    --radius-sm: 4px;
+
+    --shadow-xs:
+        0 0 1px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.03),
+        0 8px 10px -12px rgb(0 0 0 / 0.1);
+    --shadow-sm:
+        0 0 1px rgb(0 0 0 / 0.12), 0 1px 6px rgb(0 0 0 / 0.03),
+        0 8px 10px -8px rgb(0 0 0 / 0.1);
+    --shadow-md:
+        0 0 1px rgb(0 0 0 / 0.12), 0 1px 6px rgb(0 0 0 / 0.03),
+        0 8px 10px -8px rgb(0 0 0 / 0.05), 0 24px 37px -21px rgb(0 0 0 / 0.05);
+    --shadow-lg:
+        0 0 7px rgb(0 0 0 / 0.08), 0 2.1px 2.2px -5px rgb(0 0 0 / 0.011),
+        0 5.1px 5.3px -5px rgb(0 0 0 / 0.016),
+        0 9.5px 10px -5px rgb(0 0 0 / 0.02),
+        0 17px 17.9px -5px rgb(0 0 0 / 0.024),
+        0 31.8px 33.4px -5px rgb(0 0 0 / 0.029),
+        0 76px 80px -5px rgb(0 0 0 / 0.04);
+    --shadow-control-outline:
+        lch(0 0 0 / 0.1) 0 0 0 0.5px, lch(0 0 0 / 0.02) 0 3px 6px -2px,
+        lch(0 0 0 / 0.04) 0 1px 1px 0;
+    --shadow-control-pressed: lch(0 0 0 / 0.07) 0 1px 2px 0 inset;
 
     --color-canvas: var(--canvas);
     --color-surface: var(--surface);
@@ -48,6 +69,10 @@
     --color-destructive-foreground: var(--destructive-foreground);
 
     --color-border: var(--border);
+    --color-border-default: var(--border-default);
+    --color-row-hover: var(--row-hover);
+    --color-chart-grid: var(--chart-grid);
+    --color-tab-active: var(--tab-active);
     --color-input: var(--input);
     --color-ring: var(--ring);
 
@@ -70,56 +95,65 @@
 }
 
 /*
- * Obelix light theme. DESIGN.md explains every token; change it there first.
- * White page and cards, a grey sidebar, muted tiles inside cards.
+ * Obelix light theme, after Ghost Admin 5 (classic). DESIGN.md explains every token; change it there first.
+ * White page and cards, a gray-50 sidebar, Ghost 5's blue-grey ramp (black #15171A, midgrey #7C8B9A,
+ * whitegrey #EBEEF0), black for every selection, sky blue only as a data colour.
  */
 :root {
     --canvas: #ffffff;
     --surface: #ffffff;
-    --positive: #13804b;
-    --brand: #2c55f5;
-    --brand-soft: #e9eeff;
+    --positive: oklch(0.475 0.136 158);
+    --brand: oklch(0.685 0.18 230);
+    --brand-soft: oklch(0.925 0.045 230);
 
     --background: var(--canvas);
-    --foreground: #0f1115;
+    --foreground: #15171a;
     --card: var(--surface);
-    --card-foreground: #0f1115;
+    --card-foreground: #15171a;
     --popover: var(--surface);
-    --popover-foreground: #0f1115;
-    --primary: #0f1115;
+    --popover-foreground: #15171a;
+    --primary: #15171a;
     --primary-foreground: #ffffff;
-    --secondary: #f3f4f6;
-    --secondary-foreground: #0f1115;
-    --muted: #f3f4f6;
-    --muted-foreground: #5b616e;
-    --accent: #f3f4f6;
-    --accent-foreground: #0f1115;
-    --destructive: #d23b3b;
-    --destructive-foreground: #d23b3b;
-    --border: #e5e7eb;
-    --input: #e5e7eb;
-    --ring: var(--brand);
+    --secondary: oklch(94.47% 0.0009 255);
+    --secondary-foreground: #15171a;
+    --muted: oklch(97.83% 0.0006 255);
+    --muted-foreground: #7c8b9a;
+    --accent: oklch(97.83% 0.0006 255);
+    --accent-foreground: #15171a;
+    --destructive: oklch(0.58 0.2 28);
+    --destructive-foreground: oklch(0.58 0.2 28);
+    --border: #ebeef0;
+    --border-default: #ebeef0;
+    --input: var(--border-default);
+    --ring: oklch(70.33% 0.0027 255);
+    --row-hover: #fafafb;
+    /* Ghost 5's chart gridlines: rgba(200, 204, 217, 0.65). */
+    --chart-grid: rgb(200 204 217 / 0.65);
+    --tab-active: color-mix(
+        in oklab,
+        oklch(62.98% 0.0032 255) 10%,
+        transparent
+    );
     --chart-1: var(--brand);
-    --chart-2: #8aa2ff;
-    --chart-3: #0f1115;
-    --chart-4: #9aa0aa;
-    --chart-5: #13804b;
-    --radius: 0.75rem;
-    --sidebar: #f9fafb;
-    --sidebar-foreground: #0f1115;
-    --sidebar-primary: #0f1115;
+    --chart-2: oklch(0.685 0.13 210);
+    --chart-3: oklch(0.58 0.18 280);
+    --chart-4: oklch(90.78% 0.0012 255);
+    --chart-5: oklch(0.685 0.16 158);
+    --sidebar: oklch(99% 0.0004 255);
+    --sidebar-foreground: #15171a;
+    --sidebar-primary: #15171a;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eceef1;
-    --sidebar-accent-foreground: #0f1115;
-    --sidebar-border: #f0f1f3;
-    --sidebar-ring: var(--brand);
+    --sidebar-accent: oklch(94.47% 0.0009 255);
+    --sidebar-accent-foreground: #15171a;
+    --sidebar-border: oklch(97.83% 0.0006 255);
+    --sidebar-ring: oklch(70.33% 0.0027 255);
     /* skullet skeletons on light surfaces: a translucent ink bar with a white sweep across the page (skullet's light
        theme values, the sweep stronger so it reads on white cards); still under reduced motion. */
-    --skullet-base: rgb(15 17 21 / 0.07);
+    --skullet-base: rgb(13 13 14 / 0.08);
     --skullet-highlight: rgb(255 255 255 / 0.85);
     --skullet-animation: shimmer;
     --skullet-speed: slow;
-    --skullet-radius: 0.375rem;
+    --skullet-radius: 4px;
 }
 
 @layer base {
@@ -127,10 +161,12 @@
         @apply border-border outline-ring/50;
     }
 
+    /* Ghost sets 62.5% on html; Obelix keeps 1rem = 16px and sets the 13px body directly. */
     body {
-        @apply bg-background text-sm text-foreground;
-        font-feature-settings: 'cv11', 'ss01';
-        letter-spacing: -0.005em;
+        @apply bg-background text-foreground;
+        font-size: 13px;
+        line-height: 1.5;
+        letter-spacing: 0.01em;
     }
 
     @media (prefers-reduced-motion: reduce) {

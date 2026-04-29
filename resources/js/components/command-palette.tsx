@@ -53,17 +53,11 @@ export function CommandPalette() {
             <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="flex h-9 w-full items-center justify-between gap-2 rounded-full border bg-surface pr-2 pl-3 text-muted-foreground transition-[box-shadow,color] duration-150 group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0 hover:text-foreground hover:shadow-xs focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                aria-label={t('Search')}
+                title={`${t('Search')} ⌘K`}
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-                <span className="flex items-center gap-2">
-                    <Search className="size-4" />
-                    <span className="group-data-[collapsible=icon]:hidden">
-                        {t('Search')}
-                    </span>
-                </span>
-                <kbd className="rounded-md px-1.5 text-xs text-muted-foreground/80 group-data-[collapsible=icon]:hidden">
-                    ⌘K
-                </kbd>
+                <Search className="size-5" strokeWidth={1.5} />
             </button>
             <CommandDialog open={open} onOpenChange={setOpen}>
                 <CommandInput placeholder={t('Search pages and settings')} />

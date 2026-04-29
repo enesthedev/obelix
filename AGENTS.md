@@ -56,7 +56,7 @@ These rules win over the generic guidelines below when they conflict.
 - For a new screen or a redesign with no set direction, agree on the direction before building it.
 - Reuse existing components and their variants before writing new ones.
 - Use design tokens (`bg-background`, `text-muted-foreground`), not raw palette or hex classes.
-- App pages are full width and compact. Auth and reading pages may be narrow.
+- App pages sit in a centered column capped at 1230px, like Ghost Admin's dashboard. Auth and reading pages may be narrower.
 - Every screen works on mobile and has loading, empty and error states.
 
 ## Verification

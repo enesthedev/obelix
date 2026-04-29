@@ -21,11 +21,11 @@ export function UserInfo({
             </Avatar>
             <div
                 data-slot="user-name"
-                className="grid flex-1 text-left text-sm leading-tight"
+                className="grid flex-1 text-left text-[13px] leading-tight"
             >
-                <span className="truncate font-medium">{user.name}</span>
+                <span className="truncate font-semibold">{user.name}</span>
                 {showEmail && (
-                    <span className="truncate text-xs text-muted-foreground">
+                    <span className="-mt-px truncate text-xs text-muted-foreground">
                         {user.email}
                     </span>
                 )}

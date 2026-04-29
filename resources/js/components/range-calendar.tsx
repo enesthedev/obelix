@@ -49,7 +49,7 @@ export default function RangeCalendar({
                 disabled={disabled}
             />
             <div className="flex items-center justify-between gap-3 border-t p-3">
-                <span className="text-sm text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                     {first && last
                         ? days(first, last)
                         : t('Pick the first and last day')}

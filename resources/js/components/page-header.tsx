@@ -7,7 +7,11 @@ import { slide } from '@/lib/motion';
 import { cn, toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
-/** The top of every app page: title, optional description, actions and tabs (DESIGN.md: Page header). */
+/**
+ * The top of every app page (DESIGN.md: Page header), Ghost 5's canvas header:
+ * a 32px bold title with quiet controls on the right of the same row. With
+ * tabs, a sticky row holds the pill tabs and the actions.
+ */
 export function PageHeader({
     title,
     description,
@@ -21,32 +25,40 @@ export function PageHeader({
     tabs?: NavItem[];
     className?: string;
 }) {
+    const actionRow = actions && (
+        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+    );
+
     return (
-        <header
-            className={cn(
-                'flex flex-col gap-5 px-4 pt-6 md:px-8 md:pt-8',
-                className,
-            )}
-        >
-            <div className="flex flex-wrap items-end justify-between gap-4">
-                <div className="min-w-0">
-                    <h1 className="text-[28px] leading-tight font-bold tracking-tight">
-                        {title}
-                    </h1>
-                    {description && (
-                        <p className="mt-1 text-muted-foreground">
-                            {description}
-                        </p>
-                    )}
-                </div>
-                {actions && (
-                    <div className="flex flex-wrap items-center gap-2">
-                        {actions}
+        <>
+            <header
+                className={cn(
+                    'flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-6 sm:py-8',
+                    className,
+                )}
+            >
+                <h1 className="flex min-h-[35px] items-center truncate text-[32px] leading-[1.3] font-bold tracking-[-0.05em] text-foreground">
+                    {title}
+                </h1>
+                {(description || (actions && !tabs)) && (
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2">
+                        {description && (
+                            <p className="text-sm text-muted-foreground">
+                                {description}
+                            </p>
+                        )}
+                        {!tabs && actionRow}
                     </div>
                 )}
-            </div>
-            {tabs && <PageTabs items={tabs} />}
-        </header>
+            </header>
+            {/* A sibling of the page content, so it sticks while the page scrolls. */}
+            {tabs && (
+                <div className="sticky top-14 z-40 -mx-(--page-gutter) grid gap-3 bg-background/70 px-(--page-gutter) pt-2 pb-6 backdrop-blur-md md:top-0 lg:grid-cols-[1fr_auto] lg:items-center">
+                    <PageTabs items={tabs} />
+                    {actionRow}
+                </div>
+            )}
+        </>
     );
 }
 
@@ -56,7 +68,7 @@ function PageTabs({ items }: { items: NavItem[] }) {
 
     return (
         <nav
-            className="-mb-px flex gap-6 overflow-x-auto border-b"
+            className="-mx-1 flex min-w-0 gap-2 overflow-x-auto px-1"
             aria-label={t('Sections')}
         >
             {items.map((item) => {
@@ -69,20 +81,20 @@ function PageTabs({ items }: { items: NavItem[] }) {
                         prefetch
                         aria-current={isActive ? 'page' : undefined}
                         className={cn(
-                            'relative pb-3 font-medium whitespace-nowrap transition-colors duration-150',
+                            'relative flex h-8 shrink-0 items-center rounded-full px-3 text-[13px] font-medium whitespace-nowrap outline-hidden transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring/50',
                             isActive
                                 ? 'text-foreground'
                                 : 'text-muted-foreground hover:text-foreground',
                         )}
                     >
-                        {t(item.title)}
                         {isActive && (
                             <motion.span
                                 layoutId="page-tab"
                                 transition={slide}
-                                className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground"
+                                className="absolute inset-0 rounded-full bg-tab-active"
                             />
                         )}
+                        <span className="relative">{t(item.title)}</span>
                     </Link>
                 );
             })}
