@@ -43,7 +43,7 @@ final class GoogleAnalytics
         'sources' => [['sessionSourceMedium'], 'sessions'],
         'pages' => [['pagePath', 'pageTitle'], 'screenPageViews'],
         'landingPages' => [['landingPage'], 'sessions'],
-        'countries' => [['country', 'countryId'], 'activeUsers'],
+        'countries' => [['country'], 'activeUsers'],
         'cities' => [['city', 'country'], 'activeUsers'],
         'devices' => [['deviceCategory'], 'activeUsers'],
         'browsers' => [['browser'], 'activeUsers'],

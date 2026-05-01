@@ -16,7 +16,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
 import {
     changeNote,
-    flag,
     percentChange,
     perUser,
     useFormats,
@@ -291,9 +290,10 @@ const MetricsCard = memo(function MetricsCard({
                         const value = report
                             ? m.value(report.totals)
                             : undefined;
+                        // While loading, a typical previous value so the skeleton measures the change pill too.
                         const previous = report
                             ? m.value(report.previousTotals)
-                            : 0;
+                            : 1100;
 
                         return (
                             <TabsTrigger
@@ -312,7 +312,7 @@ const MetricsCard = memo(function MetricsCard({
                                 }
                                 className={cn(
                                     TRIGGER,
-                                    'group grid min-w-44 flex-1 justify-stretch gap-2 border-r border-b-2 border-b-transparent bg-muted/40 p-4 text-left whitespace-normal last:border-r-0 hover:bg-muted/70 data-[state=active]:border-b-brand data-[state=active]:bg-card md:p-5',
+                                    'group grid min-w-44 flex-1 justify-stretch gap-1 border-r border-b-2 border-b-transparent bg-muted/40 px-4 py-3 text-left whitespace-normal last:border-r-0 hover:bg-muted/70 data-[state=active]:border-b-brand data-[state=active]:bg-card md:px-5',
                                 )}
                             >
                                 <span className="flex items-center gap-2 font-medium whitespace-nowrap text-muted-foreground">
@@ -331,7 +331,7 @@ const MetricsCard = memo(function MetricsCard({
                                 >
                                     {(loaded) => (
                                         <span className="flex flex-wrap items-center gap-2">
-                                            <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                                            <span className="text-xl font-semibold tracking-tight text-foreground tabular-nums">
                                                 {f[m.format](loaded)}
                                             </span>
                                             <Delta
@@ -414,14 +414,14 @@ const ListCard = memo(function ListCard({
                                 value={l.key}
                                 className={cn(
                                     TRIGGER,
-                                    '-mb-px border-b-2 border-transparent px-0 py-3.5 text-muted-foreground hover:text-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium',
+                                    '-mb-px border-b-2 border-transparent px-0 py-2.5 text-muted-foreground hover:text-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium',
                                 )}
                             >
                                 {t(l.title)}
                             </TabsTrigger>
                         ))}
                     </TabsList>
-                    <span className="pb-3.5 text-xs font-medium text-muted-foreground">
+                    <span className="pb-2.5 text-xs font-medium text-muted-foreground">
                         {t(column)}
                     </span>
                 </header>
@@ -453,7 +453,7 @@ function RankedRows({
     return (
         <Skeleton
             data={rows}
-            sample={SAMPLE_ROWS}
+            sample={sampleRows(list)}
             label={t('Loading :name', { name: t(list.title) })}
         >
             {(loaded) =>
@@ -490,16 +490,6 @@ function RankedRows({
                                                     : label
                                             }
                                         >
-                                            {row.countryId && (
-                                                <span
-                                                    aria-hidden
-                                                    className="mr-2"
-                                                >
-                                                    {flag(
-                                                        String(row.countryId),
-                                                    )}
-                                                </span>
-                                            )}
                                             {label}
                                         </span>
                                         <span className="shrink-0 font-semibold tabular-nums">
@@ -516,11 +506,24 @@ function RankedRows({
     );
 }
 
-// A typical list for the skeleton: every key reads as a number, so each row gets a measured bar.
-const SAMPLE_ROWS: Row[] = Array.from(
-    { length: 6 },
-    () => new Proxy({}, { get: () => 1234 }) as Row,
-);
+const SAMPLE_LABELS = [
+    'Organic Search',
+    'google / organic',
+    'Direct traffic',
+    'Referral',
+    'newsletter / email',
+    'Social',
+    'Paid Search',
+    'Other',
+];
+
+/** A typical list for the skeleton: labels of mixed length and falling values, so the bones look like real rows. */
+const sampleRows = (list: ListSpec): Row[] =>
+    SAMPLE_LABELS.map((label, index) => ({
+        country: label,
+        [list.field]: label,
+        [list.metric]: 1200 - index * 140,
+    }));
 
 // Who is on the site now (refreshed by the page's poll); the top countries show on hover.
 function LiveNow({ block }: { block: Block<Realtime> | undefined }) {

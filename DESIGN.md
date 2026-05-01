@@ -71,7 +71,7 @@ A typical data page (the starter dashboard ships empty):
 - **Page header** (`components/page-header.tsx`): title, description, actions on the right, optional link tabs with a sliding underline (settings uses them).
 - **Card** (`components/panel.tsx`, `Panel`): title, description and an optional action in the header.
 - **Metrics card:** tabs (`components/ui/tabs.tsx`) of label, value and a change pill: `+12%` on `positive`, `−8%` on `destructive`, muted at 0, judged by whether the change is good (a falling bounce rate is green); the trend sentence is the tab's tooltip. The selected tab gets a cobalt dot and underline and drives one large area chart (`components/analytics-chart.tsx`, with `recharts`).
-- **Ranked list:** a card with tabs for related lists and the ranking column's name on the right; rows `h-8`, label left (a country gets its flag), value right, behind them a `bg-muted` bar sized to the row's share of the largest.
+- **Ranked list:** a card with tabs for related lists and the ranking column's name on the right; rows `h-8`, label left, value right, behind them a `bg-muted` bar sized to the row's share of the largest.
 - **Table:** muted header, hairline rows, row hover `bg-accent/50`, status as an outline pill.
 - **Skeletons:** `skullet` (`Skeleton` with a sample in the final shape, `SkeletonBox` for charts), tokens `--skullet-*` in `app.css`. Every deferred block loads this way, never as a spinner.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.

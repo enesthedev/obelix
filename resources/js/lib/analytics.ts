@@ -113,15 +113,6 @@ export function useFormats() {
 export const perUser = (seconds: number, users: number) =>
     users > 0 ? seconds / users : 0;
 
-/** A country's flag from its ISO 3166 code: two regional indicator letters (systems without flag glyphs show the letters). */
-export const flag = (code: string) =>
-    /^[A-Z]{2}$/.test(code)
-        ? String.fromCodePoint(
-              0x1f1a5 + code.charCodeAt(0),
-              0x1f1a5 + code.charCodeAt(1),
-          )
-        : '';
-
 /** The change against the previous period in whole percent; null when there is nothing to compare. */
 export const percentChange = (current: number, previous: number) =>
     previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
