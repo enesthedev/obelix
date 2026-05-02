@@ -37,20 +37,20 @@ final class GoogleAnalytics
     /** GA4 holds no data before this day. */
     public const string EARLIEST = '2015-08-14';
 
-    /** Each breakdown: its dimensions, its metrics, and the metric that ranks the top 10. */
+    /** Each breakdown: its dimensions and the one metric that ranks its top 10. */
     private const array BREAKDOWNS = [
-        'channels' => [['sessionDefaultChannelGroup'], ['sessions', 'totalUsers', 'keyEvents'], 'sessions'],
-        'sources' => [['sessionSourceMedium'], ['sessions', 'totalUsers', 'keyEvents'], 'sessions'],
-        'pages' => [['pagePath', 'pageTitle'], ['screenPageViews', 'activeUsers', 'userEngagementDuration'], 'screenPageViews'],
-        'landingPages' => [['landingPage'], ['sessions', 'engagementRate', 'keyEvents'], 'sessions'],
-        'countries' => [['country'], ['activeUsers', 'sessions'], 'activeUsers'],
-        'cities' => [['city', 'country'], ['activeUsers', 'sessions'], 'activeUsers'],
-        'devices' => [['deviceCategory'], ['activeUsers', 'sessions'], 'activeUsers'],
-        'browsers' => [['browser'], ['activeUsers', 'sessions'], 'activeUsers'],
-        'keyEvents' => [['eventName'], ['keyEvents'], 'keyEvents'],
+        'channels' => [['sessionDefaultChannelGroup'], 'sessions'],
+        'sources' => [['sessionSourceMedium'], 'sessions'],
+        'pages' => [['pagePath', 'pageTitle'], 'screenPageViews'],
+        'landingPages' => [['landingPage'], 'sessions'],
+        'countries' => [['country', 'countryId'], 'activeUsers'],
+        'cities' => [['city', 'country'], 'activeUsers'],
+        'devices' => [['deviceCategory'], 'activeUsers'],
+        'browsers' => [['browser'], 'activeUsers'],
     ];
 
-    private const array TOTALS = ['totalUsers', 'newUsers', 'sessions', 'engagementRate', 'userEngagementDuration', 'activeUsers', 'keyEvents'];
+    /** The period totals and, per day, the trend: the same GA metrics, so one formula reads both. */
+    private const array TOTALS = ['totalUsers', 'activeUsers', 'sessions', 'screenPageViews', 'bounceRate', 'userEngagementDuration'];
 
     public static function configured(): bool
     {
@@ -194,7 +194,7 @@ final class GoogleAnalytics
         $days = (int) $from->diffInDays($to) + 1;
         $previous = Period::create($from->subDays($days), $from->subDay());
 
-        $trend = collect(self::rows(Analytics::get($period, ['activeUsers', 'sessions'], ['date'], 400), ['activeUsers', 'sessions']))
+        $trend = collect(self::rows(Analytics::get($period, self::TOTALS, ['date'], 400), self::TOTALS))
             ->keyBy(fn (array $row): string => $row['date']->format('Y-m-d'));
 
         // ponytail: one call per breakdown, about 12 a round; batchRunReports (5 a batch) if latency or quota matters.
@@ -205,7 +205,7 @@ final class GoogleAnalytics
             'trend' => collect(range(0, $days - 1))->map(function (int $i) use ($from, $trend): array {
                 $date = $from->addDays($i)->toDateString();
 
-                return ['date' => $date, 'users' => $trend[$date]['activeUsers'] ?? 0, 'sessions' => $trend[$date]['sessions'] ?? 0];
+                return ['date' => $date, ...collect(self::TOTALS)->mapWithKeys(fn (string $metric): array => [$metric => $trend[$date][$metric] ?? 0])];
             })->all(),
             ...collect(self::BREAKDOWNS)->map(fn (array $breakdown): array => self::breakdown($period, ...$breakdown))->all(),
         ];
@@ -213,12 +213,11 @@ final class GoogleAnalytics
 
     /**
      * @param  list<string>  $dimensions
-     * @param  list<string>  $metrics
      * @return list<array<mixed>>
      */
-    private static function breakdown(Period $period, array $dimensions, array $metrics, string $rankBy): array
+    private static function breakdown(Period $period, array $dimensions, string $rankBy): array
     {
-        $rows = self::rows(Analytics::get($period, $metrics, $dimensions, 10, [OrderBy::metric($rankBy, true)]), $metrics);
+        $rows = self::rows(Analytics::get($period, [$rankBy], $dimensions, 10, [OrderBy::metric($rankBy, true)]), [$rankBy]);
 
         return array_values(array_filter($rows, fn (array $row): bool => $row[$rankBy] > 0));
     }

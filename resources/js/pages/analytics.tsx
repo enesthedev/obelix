@@ -1,50 +1,40 @@
 import { Head, Link, router, usePage, usePoll } from '@inertiajs/react';
-import {
-    Activity,
-    CalendarRange,
-    Clock,
-    MousePointerClick,
-    Percent,
-    Radio,
-    UserPlus,
-    Users,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
 import { motion } from 'motion/react';
-import { lazy, Suspense, useState } from 'react';
-import type { FormEvent, ReactNode } from 'react';
+import { lazy, memo, Suspense, useMemo, useState } from 'react';
 import { Skeleton, SkeletonBox } from 'skullet/react';
 import InputError from '@/components/input-error';
-import { Metric } from '@/components/metric';
 import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from '@/components/ui/popover';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
-import { changeNote, perUser, useFormats } from '@/lib/analytics';
+import {
+    changeNote,
+    flag,
+    percentChange,
+    perUser,
+    useFormats,
+} from '@/lib/analytics';
 import type {
     Block,
     BreakdownKey,
     Formats,
-    Translate,
     Realtime,
     Report,
     Row,
     Status,
     Totals,
+    Translate,
 } from '@/lib/analytics';
-import { useTranslation, useLocalizedRoute } from '@/lib/i18n';
+import { useLocalizedRoute, useTranslation } from '@/lib/i18n';
 import { rise, stagger } from '@/lib/motion';
-import { cn } from '@/lib/utils';
+import { cn, toDate } from '@/lib/utils';
 import analytics from '@/routes/analytics';
 
 type Props = {
@@ -59,148 +49,118 @@ type Props = {
     realtime?: Block<Realtime>;
 };
 
-// Lazy, so recharts loads only when there is a chart to draw.
+// Lazy, so recharts and the date picker load only when they are shown.
 const Chart = lazy(() => import('@/components/analytics-chart'));
+const RangeCalendar = lazy(() => import('@/components/range-calendar'));
 
-const avgEngagement = (t: Totals) =>
-    perUser(t.userEngagementDuration, t.activeUsers);
+const MotionPanel = motion.create(Panel);
 
-// The period's figures, each against the previous period; the realtime card goes in after the first three.
-const TOTAL_CARDS: {
-    icon: LucideIcon;
+/** The chart's tabs. `value` reads a period's totals and a day of the trend alike (both carry the same metrics). */
+const METRICS: {
     label: string;
-    pick: (t: Totals) => number;
-    format?: 'percent' | 'duration';
+    value: (r: Totals) => number;
+    format: Exclude<keyof Formats, 'day' | 'days'>;
+    /** A rise is bad news (bounce rate). */
+    inverse?: boolean;
 }[] = [
-    { icon: Users, label: 'Users', pick: (t) => t.totalUsers },
-    { icon: UserPlus, label: 'New users', pick: (t) => t.newUsers },
-    { icon: MousePointerClick, label: 'Sessions', pick: (t) => t.sessions },
+    { label: 'Visitors', value: (r) => r.totalUsers, format: 'integer' },
+    { label: 'Page views', value: (r) => r.screenPageViews, format: 'integer' },
+    { label: 'Sessions', value: (r) => r.sessions, format: 'integer' },
     {
-        icon: Percent,
-        label: 'Engagement rate',
-        pick: (t) => t.engagementRate,
+        label: 'Bounce rate',
+        value: (r) => r.bounceRate,
         format: 'percent',
+        inverse: true,
     },
     {
-        icon: Clock,
         label: 'Average engagement time',
-        pick: avgEngagement,
+        value: (r) => perUser(r.userEngagementDuration, r.activeUsers),
         format: 'duration',
     },
-    { icon: Activity, label: 'Key events', pick: (t) => t.keyEvents },
 ];
 
-type Column = [string, (row: Row, f: Formats) => string];
-
-const count = (name: string, key: string): Column => [
-    name,
-    (r, f) => f.integer(+r[key]),
-];
-const SESSION_COLUMNS = [
-    count('Sessions', 'sessions'),
-    count('Users', 'totalUsers'),
-    count('Key events', 'keyEvents'),
-];
-const USER_COLUMNS = [
-    count('Users', 'activeUsers'),
-    count('Sessions', 'sessions'),
-];
-
-// GA's top 10 for each, in GoogleAnalytics::BREAKDOWNS' order.
-const BREAKDOWNS: {
+/** A ranked list: the row field shown as its label and the one metric GA ranked it by. */
+type ListSpec = {
     key: BreakdownKey;
     title: string;
-    description?: string;
-    label: (row: Row) => ReactNode;
-    columns: Column[];
-}[] = [
-    {
-        key: 'channels',
-        title: 'Channels',
-        description: 'How visitors found you',
-        label: (r) => r.sessionDefaultChannelGroup,
-        columns: SESSION_COLUMNS,
-    },
-    {
-        key: 'sources',
-        title: 'Source and medium',
-        description: 'Where sessions came from',
-        label: (r) => r.sessionSourceMedium,
-        columns: SESSION_COLUMNS,
-    },
-    {
-        key: 'pages',
-        title: 'Top pages',
-        description: 'The most viewed pages',
-        label: (r) => (
-            <span className="grid">
-                <span className="truncate">{r.pageTitle}</span>
-                <span className="truncate text-xs text-muted-foreground">
-                    {r.pagePath}
-                </span>
-            </span>
-        ),
-        columns: [
-            count('Views', 'screenPageViews'),
-            count('Users', 'activeUsers'),
-            [
-                'Avg. time',
-                (r, f) =>
-                    f.duration(
-                        perUser(+r.userEngagementDuration, +r.activeUsers),
-                    ),
-            ],
-        ],
-    },
-    {
-        key: 'landingPages',
-        title: 'Landing pages',
-        description: 'Where sessions started',
-        label: (r) => r.landingPage,
-        columns: [
-            count('Sessions', 'sessions'),
-            ['Engaged', (r, f) => f.percent(+r.engagementRate)],
-            count('Key events', 'keyEvents'),
-        ],
-    },
-    {
-        key: 'countries',
-        title: 'Countries',
-        label: (r) => r.country,
-        columns: USER_COLUMNS,
-    },
-    {
-        key: 'cities',
-        title: 'Cities',
-        label: (r) => `${r.city}, ${r.country}`,
-        columns: USER_COLUMNS,
-    },
-    {
-        key: 'devices',
-        title: 'Devices',
-        label: (r) => r.deviceCategory,
-        columns: USER_COLUMNS,
-    },
-    {
-        key: 'browsers',
-        title: 'Browsers',
-        label: (r) => r.browser,
-        columns: USER_COLUMNS,
-    },
-    {
-        key: 'keyEvents',
-        title: 'Key events',
-        description: 'Events you marked as key events in Google Analytics',
-        label: (r) => r.eventName,
-        columns: [count('Count', 'keyEvents')],
-    },
+    column: string;
+    metric: string;
+    field: string;
+    label?: (row: Row) => string;
+};
+
+// GA's top 10 of each, two related lists per card.
+const LISTS: ListSpec[][] = [
+    [
+        {
+            key: 'pages',
+            title: 'Pages',
+            column: 'Views',
+            metric: 'screenPageViews',
+            field: 'pagePath',
+        },
+        {
+            key: 'landingPages',
+            title: 'Landing pages',
+            column: 'Sessions',
+            metric: 'sessions',
+            field: 'landingPage',
+        },
+    ],
+    [
+        {
+            key: 'sources',
+            title: 'Referrers',
+            column: 'Sessions',
+            metric: 'sessions',
+            field: 'sessionSourceMedium',
+        },
+        {
+            key: 'channels',
+            title: 'Channels',
+            column: 'Sessions',
+            metric: 'sessions',
+            field: 'sessionDefaultChannelGroup',
+        },
+    ],
+    [
+        {
+            key: 'countries',
+            title: 'Countries',
+            column: 'Visitors',
+            metric: 'activeUsers',
+            field: 'country',
+        },
+        {
+            key: 'cities',
+            title: 'Cities',
+            column: 'Visitors',
+            metric: 'activeUsers',
+            field: 'city',
+            label: (r) => `${r.city}, ${r.country}`,
+        },
+    ],
+    [
+        {
+            key: 'devices',
+            title: 'Devices',
+            column: 'Visitors',
+            metric: 'activeUsers',
+            field: 'deviceCategory',
+        },
+        {
+            key: 'browsers',
+            title: 'Browsers',
+            column: 'Visitors',
+            metric: 'activeUsers',
+            field: 'browser',
+        },
+    ],
 ];
 
-// A typical top-10 row for the tables' skeleton: every key reads as a number, so each cell gets a measured bar.
-const SAMPLE_ROWS: Row[] = Array.from(
-    { length: 6 },
-    () => new Proxy({}, { get: () => 1234 }) as Row,
-);
+/** The tab triggers restyled for the cards: flat, underlined, no pill. */
+const TRIGGER =
+    'rounded-none font-normal transition-colors duration-150 focus-visible:ring-inset focus-visible:ring-offset-0 data-[state=active]:shadow-none';
 
 function updatedLine(fetchedAt: string, t: Translate, locale: string) {
     const minutes = Math.round(
@@ -213,8 +173,6 @@ function updatedLine(fetchedAt: string, t: Translate, locale: string) {
     return t('Updated :when, refreshed every 15 minutes.', { when });
 }
 
-const MotionPanel = motion.create(Panel);
-
 export default function Analytics({ range, ...deferred }: Props) {
     const { report, realtime } = useDeferredBlocks({
         report: deferred.report,
@@ -226,37 +184,7 @@ export default function Analytics({ range, ...deferred }: Props) {
 
     const data = report?.status === 'ok' ? report.data : null;
     const failed = report && report.status !== 'ok' ? report.status : null;
-    const live = realtime?.status === 'ok' ? realtime.data : null;
-    const days = data?.trend.length ?? 0;
-    const f = useFormats();
-    const { t, locale } = f;
-    const totalCard = ({
-        pick,
-        format,
-        icon,
-        label,
-    }: (typeof TOTAL_CARDS)[number]) => (
-        <Metric
-            key={label}
-            icon={icon}
-            label={t(label)}
-            format={format && f[format]}
-            value={report && (data ? pick(data.totals) : null)}
-            note={
-                data
-                    ? changeNote(
-                          pick(data.totals),
-                          pick(data.previousTotals),
-                          days,
-                          t,
-                          f.integer,
-                      )
-                    : failed
-                      ? t('Unavailable')
-                      : undefined
-            }
-        />
-    );
+    const { t, locale } = useFormats();
 
     return (
         <>
@@ -268,7 +196,12 @@ export default function Analytics({ range, ...deferred }: Props) {
                         ? updatedLine(report.fetchedAt, t, locale)
                         : t('Visitors from Google Analytics')
                 }
-                actions={<RangePicker range={range} />}
+                actions={
+                    <>
+                        <LiveNow block={realtime} />
+                        <RangePicker range={range} />
+                    </>
+                }
             />
 
             <motion.div
@@ -277,53 +210,17 @@ export default function Analytics({ range, ...deferred }: Props) {
                 animate="animate"
                 className="grid gap-4 px-4 py-6 md:px-8"
             >
-                {failed && <Failure status={failed} />}
-
-                <motion.div
-                    variants={rise}
-                    className="grid grid-cols-2 gap-4 lg:grid-cols-4"
-                >
-                    {TOTAL_CARDS.slice(0, 3).map(totalCard)}
-                    <Metric
-                        icon={Radio}
-                        label={t('Active users, last 30 minutes')}
-                        value={realtime && (live ? live.activeUsers : null)}
-                        note={
-                            live
-                                ? topCountries(live.countries) ||
-                                  t('Nobody here right now')
-                                : realtime && t('Unavailable')
-                        }
-                    />
-                    {TOTAL_CARDS.slice(3).map(totalCard)}
-                </motion.div>
-
-                {!failed && (
+                {failed ? (
+                    <Failure status={failed} />
+                ) : (
                     <>
-                        <MotionPanel
-                            variants={rise}
-                            title={t('Users over time')}
-                            description={t(
-                                'Users and sessions per day, :from to :to',
-                                { from: range.from, to: range.to },
-                            )}
-                        >
-                            {data ? (
-                                <Suspense fallback={<ChartBox />}>
-                                    <Chart trend={data.trend} />
-                                </Suspense>
-                            ) : (
-                                <ChartBox />
-                            )}
-                        </MotionPanel>
-
-                        {/* Masonry: each card is as tall as its rows, up to a cap where its table scrolls. */}
-                        <div className="gap-4 xl:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-                            {BREAKDOWNS.map(({ key, ...breakdown }) => (
-                                <Breakdown
-                                    key={key}
-                                    {...breakdown}
-                                    rows={data?.[key]}
+                        <MetricsCard report={data} />
+                        <div className="grid gap-4 lg:grid-cols-2">
+                            {LISTS.map((lists) => (
+                                <ListCard
+                                    key={lists[0].key}
+                                    lists={lists}
+                                    report={data}
                                 />
                             ))}
                         </div>
@@ -338,25 +235,47 @@ Analytics.layout = {
     breadcrumbs: [{ title: 'Analytics', href: analytics }],
 };
 
-function topCountries(countries: Row[]) {
-    const top = countries.slice(0, 3).map((c) => c.country);
+/** The change against the previous period as a signed percentage; green when it is good news. */
+function Delta({
+    current,
+    previous,
+    inverse,
+}: {
+    current: number;
+    previous: number;
+    inverse?: boolean;
+}) {
+    const { integer } = useFormats();
+    const change = percentChange(current, previous);
 
-    return top.join(', ');
+    if (change === null) {
+        return null;
+    }
+
+    const good = inverse ? change < 0 : change > 0;
+
+    return (
+        <span
+            className={cn(
+                'rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums',
+                change === 0
+                    ? 'bg-muted text-muted-foreground'
+                    : good
+                      ? 'bg-positive/10 text-positive'
+                      : 'bg-destructive/10 text-destructive',
+            )}
+        >
+            {change > 0 ? '+' : change < 0 ? '−' : ''}
+            {integer(Math.abs(change))}%
+        </span>
+    );
 }
 
-// A fixed top 10 from GA, so a plain ranked table: no search, sort or paging.
-function Breakdown({
-    title,
-    description,
-    rows,
-    label,
-    columns,
+// Metric tabs over one chart (DESIGN.md: Metrics card); the selected tab picks the series.
+const MetricsCard = memo(function MetricsCard({
+    report,
 }: {
-    title: string;
-    description?: string;
-    rows: Row[] | undefined;
-    label: (row: Row) => ReactNode;
-    columns: Column[];
+    report: Report | null;
 }) {
     const f = useFormats();
     const { t } = f;
@@ -364,66 +283,278 @@ function Breakdown({
     return (
         <MotionPanel
             variants={rise}
-            title={t(title)}
-            description={description && t(description)}
+            className="gap-0 overflow-hidden p-0 md:p-0"
         >
-            {/* Capped so a long breakdown scrolls inside its card instead of stretching the column. */}
-            <Skeleton
-                data={rows}
-                sample={SAMPLE_ROWS}
-                label={t('Loading :name', { name: t(title) })}
-            >
-                {(loaded) =>
-                    loaded.length === 0 ? (
-                        <p className="rounded-lg bg-muted p-6 text-center text-muted-foreground">
-                            {t('Nothing in this range yet.')}
-                        </p>
-                    ) : (
-                        <div className="-mx-5 md:-mx-6 [&>[data-slot=table-container]]:max-h-[26rem] [&>[data-slot=table-container]]:overflow-y-auto">
-                            <Table className="table-fixed">
-                                <TableHeader className="sticky top-0 z-10 bg-card">
-                                    <TableRow>
-                                        <TableHead className="w-1/2 pl-5 md:pl-6">
-                                            {t(title)}
-                                        </TableHead>
-                                        {columns.map(([name]) => (
-                                            <TableHead
-                                                key={name}
-                                                className="text-right last:pr-5 md:last:pr-6"
-                                            >
-                                                {t(name)}
-                                            </TableHead>
-                                        ))}
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {loaded.map((row, index) => (
-                                        <TableRow key={index}>
-                                            <TableCell className="truncate pl-5 md:pl-6">
-                                                {label(row)}
-                                            </TableCell>
-                                            {columns.map(([name, cell]) => (
-                                                <TableCell
-                                                    key={name}
-                                                    className="text-right tabular-nums last:pr-5 md:last:pr-6"
-                                                >
-                                                    {cell(row, f)}
-                                                </TableCell>
-                                            ))}
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    )
-                }
-            </Skeleton>
+            <Tabs defaultValue={METRICS[0].label}>
+                <TabsList className="flex h-auto w-full justify-start overflow-x-auto rounded-none border-b bg-transparent p-0">
+                    {METRICS.map((m) => {
+                        const value = report
+                            ? m.value(report.totals)
+                            : undefined;
+                        const previous = report
+                            ? m.value(report.previousTotals)
+                            : 0;
+
+                        return (
+                            <TabsTrigger
+                                key={m.label}
+                                value={m.label}
+                                title={
+                                    value === undefined
+                                        ? undefined
+                                        : changeNote(
+                                              value,
+                                              previous,
+                                              report?.trend.length ?? 0,
+                                              t,
+                                              f.integer,
+                                          )
+                                }
+                                className={cn(
+                                    TRIGGER,
+                                    'group grid min-w-44 flex-1 justify-stretch gap-2 border-r border-b-2 border-b-transparent bg-muted/40 p-4 text-left whitespace-normal last:border-r-0 hover:bg-muted/70 data-[state=active]:border-b-brand data-[state=active]:bg-card md:p-5',
+                                )}
+                            >
+                                <span className="flex items-center gap-2 font-medium whitespace-nowrap text-muted-foreground">
+                                    <span
+                                        aria-hidden
+                                        className="hidden size-1.5 rounded-full bg-brand group-data-[state=active]:block"
+                                    />
+                                    {t(m.label)}
+                                </span>
+                                <Skeleton
+                                    data={value}
+                                    sample={1234}
+                                    label={t('Loading :name', {
+                                        name: t(m.label),
+                                    })}
+                                >
+                                    {(loaded) => (
+                                        <span className="flex flex-wrap items-center gap-2">
+                                            <span className="text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+                                                {f[m.format](loaded)}
+                                            </span>
+                                            <Delta
+                                                current={loaded}
+                                                previous={previous}
+                                                inverse={m.inverse}
+                                            />
+                                        </span>
+                                    )}
+                                </Skeleton>
+                            </TabsTrigger>
+                        );
+                    })}
+                </TabsList>
+                {METRICS.map((m) => (
+                    <TabsContent
+                        key={m.label}
+                        value={m.label}
+                        className="mt-0 p-4 md:p-5"
+                    >
+                        {report ? (
+                            <Suspense fallback={<ChartBox />}>
+                                <MetricChart metric={m} report={report} />
+                            </Suspense>
+                        ) : (
+                            <ChartBox />
+                        )}
+                    </TabsContent>
+                ))}
+            </Tabs>
         </MotionPanel>
     );
+});
+
+function MetricChart({
+    metric,
+    report,
+}: {
+    metric: (typeof METRICS)[number];
+    report: Report;
+}) {
+    const f = useFormats();
+    const format = f[metric.format];
+    const label = f.t(metric.label);
+    const series = useMemo(
+        () => [{ label, value: metric.value, format }],
+        [metric, label, format],
+    );
+
+    return <Chart trend={report.trend} series={series} />;
 }
 
 function ChartBox() {
-    return <SkeletonBox height={192} width="100%" />;
+    return <SkeletonBox height={256} width="100%" />;
+}
+
+// Related ranked lists behind tabs, with the column the selected one is ranked by.
+const ListCard = memo(function ListCard({
+    lists,
+    report,
+}: {
+    lists: ListSpec[];
+    report: Report | null;
+}) {
+    const { t } = useTranslation();
+    const [selected, setSelected] = useState(lists[0].key);
+    const column = lists.find((l) => l.key === selected)?.column ?? '';
+
+    return (
+        <MotionPanel variants={rise} className="gap-0 p-0 md:p-0">
+            <Tabs
+                value={selected}
+                onValueChange={(v) => setSelected(v as BreakdownKey)}
+            >
+                <header className="flex items-end justify-between gap-4 border-b px-5">
+                    <TabsList className="h-auto justify-start gap-5 overflow-x-auto rounded-none bg-transparent p-0">
+                        {lists.map((l) => (
+                            <TabsTrigger
+                                key={l.key}
+                                value={l.key}
+                                className={cn(
+                                    TRIGGER,
+                                    '-mb-px border-b-2 border-transparent px-0 py-3.5 text-muted-foreground hover:text-foreground data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:font-medium',
+                                )}
+                            >
+                                {t(l.title)}
+                            </TabsTrigger>
+                        ))}
+                    </TabsList>
+                    <span className="pb-3.5 text-xs font-medium text-muted-foreground">
+                        {t(column)}
+                    </span>
+                </header>
+                {lists.map((l) => (
+                    <TabsContent
+                        key={l.key}
+                        value={l.key}
+                        className="mt-0 min-h-[22rem] p-2"
+                    >
+                        <RankedRows list={l} rows={report?.[l.key]} />
+                    </TabsContent>
+                ))}
+            </Tabs>
+        </MotionPanel>
+    );
+});
+
+// A ranked top 10: each row's bar is its share of the largest row.
+function RankedRows({
+    list,
+    rows,
+}: {
+    list: ListSpec;
+    rows: Row[] | undefined;
+}) {
+    const { t, integer } = useFormats();
+    const max = Math.max(1, ...(rows ?? []).map((row) => +row[list.metric]));
+
+    return (
+        <Skeleton
+            data={rows}
+            sample={SAMPLE_ROWS}
+            label={t('Loading :name', { name: t(list.title) })}
+        >
+            {(loaded) =>
+                loaded.length === 0 ? (
+                    <p className="grid min-h-[20rem] place-items-center text-center text-muted-foreground">
+                        {t('Nothing in this range yet.')}
+                    </p>
+                ) : (
+                    <ol className="grid gap-1">
+                        {loaded.map((row, index) => {
+                            const value = +row[list.metric];
+                            const label = list.label
+                                ? list.label(row)
+                                : String(row[list.field]);
+
+                            return (
+                                <li
+                                    key={index}
+                                    className="relative h-8 overflow-hidden rounded-md"
+                                >
+                                    <span
+                                        aria-hidden
+                                        className="absolute inset-y-0 left-0 rounded-md bg-muted"
+                                        style={{
+                                            width: `${(value / max) * 100}%`,
+                                        }}
+                                    />
+                                    <span className="relative flex h-full items-center justify-between gap-3 px-3 text-sm">
+                                        <span
+                                            className="min-w-0 truncate first-letter:uppercase"
+                                            title={
+                                                row.pageTitle
+                                                    ? `${row.pageTitle}\n${label}`
+                                                    : label
+                                            }
+                                        >
+                                            {row.countryId && (
+                                                <span
+                                                    aria-hidden
+                                                    className="mr-2"
+                                                >
+                                                    {flag(
+                                                        String(row.countryId),
+                                                    )}
+                                                </span>
+                                            )}
+                                            {label}
+                                        </span>
+                                        <span className="shrink-0 font-semibold tabular-nums">
+                                            {integer(value)}
+                                        </span>
+                                    </span>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                )
+            }
+        </Skeleton>
+    );
+}
+
+// A typical list for the skeleton: every key reads as a number, so each row gets a measured bar.
+const SAMPLE_ROWS: Row[] = Array.from(
+    { length: 6 },
+    () => new Proxy({}, { get: () => 1234 }) as Row,
+);
+
+// Who is on the site now (refreshed by the page's poll); the top countries show on hover.
+function LiveNow({ block }: { block: Block<Realtime> | undefined }) {
+    const { t, integer } = useFormats();
+
+    if (block === undefined) {
+        return <SkeletonBox height={32} width={110} />;
+    }
+
+    if (block.status !== 'ok' || !block.data) {
+        return null;
+    }
+
+    const { activeUsers, countries } = block.data;
+    const top = countries
+        .slice(0, 5)
+        .map((c) => `${c.country}: ${integer(+c.activeUsers)}`)
+        .join('\n');
+
+    return (
+        <span
+            title={top || t('Nobody here right now')}
+            className="inline-flex h-8 shrink-0 items-center gap-2 px-1 text-sm whitespace-nowrap text-muted-foreground"
+        >
+            <span
+                aria-hidden
+                className={cn(
+                    'size-2 rounded-full',
+                    activeUsers > 0 ? 'bg-positive' : 'bg-muted-foreground/40',
+                )}
+            />
+            {t(':count online', { count: integer(activeUsers) })}
+        </span>
+    );
 }
 
 function Failure({ status }: { status: Status }) {
@@ -447,18 +578,16 @@ function Failure({ status }: { status: Status }) {
     );
 }
 
-// Presets as one segmented pill; Custom opens two date inputs and Apply.
+// Presets as one segmented pill; Custom opens a range calendar.
 function RangePicker({ range }: { range: Props['range'] }) {
     const { errors } = usePage().props as { errors: Record<string, string> };
-    const { t, choice } = useTranslation();
+    const { t, choice, days } = useFormats();
     const analyticsRoute = useLocalizedRoute(analytics);
-    const [custom, setCustom] = useState(range.preset === null);
-    const [from, setFrom] = useState(range.from);
-    const [to, setTo] = useState(range.to);
-    const today = new Date().toISOString().slice(0, 10);
+    const [open, setOpen] = useState(false);
+    const custom = range.preset === null;
 
-    const apply = (event: FormEvent) => {
-        event.preventDefault();
+    const apply = (from: string, to: string) => {
+        setOpen(false);
         router.get(analyticsRoute({ query: { from, to } }).url);
     };
     const pill = (active: boolean) =>
@@ -470,65 +599,52 @@ function RangePicker({ range }: { range: Props['range'] }) {
         );
 
     return (
-        <div className="grid gap-3 sm:justify-items-end">
+        <div className="grid gap-2 sm:justify-items-end">
             <nav
                 aria-label={t('Date range')}
                 className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1"
             >
-                {Object.entries(range.presets).map(([key, days]) => {
-                    const active = !custom && range.preset === key;
+                {Object.entries(range.presets).map(([key, count]) => {
+                    const active = range.preset === key;
 
                     return (
                         <Link
                             key={key}
                             href={analyticsRoute({ query: { range: key } })}
                             aria-current={active ? 'page' : undefined}
-                            onClick={() => setCustom(false)}
                             className={pill(active)}
                         >
-                            {choice(':count day|:count days', days)}
+                            {choice(':count day|:count days', count)}
                         </Link>
                     );
                 })}
-                <button
-                    type="button"
-                    aria-expanded={custom}
-                    onClick={() => setCustom(true)}
-                    className={pill(custom)}
-                >
-                    <CalendarRange aria-hidden className="mr-1.5 size-4" />
-                    {t('Custom')}
-                </button>
+                <Popover open={open} onOpenChange={setOpen}>
+                    <PopoverTrigger asChild>
+                        <button type="button" className={pill(custom)}>
+                            <CalendarRange
+                                aria-hidden
+                                className="mr-1.5 size-4"
+                            />
+                            {custom
+                                ? days(toDate(range.from), toDate(range.to))
+                                : t('Custom')}
+                        </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-auto p-0">
+                        <Suspense
+                            fallback={<SkeletonBox height={340} width={280} />}
+                        >
+                            <RangeCalendar
+                                from={range.from}
+                                to={range.to}
+                                earliest={range.earliest}
+                                onApply={apply}
+                            />
+                        </Suspense>
+                    </PopoverContent>
+                </Popover>
             </nav>
-            {custom && (
-                <form
-                    onSubmit={apply}
-                    className="flex flex-wrap items-center gap-2"
-                >
-                    <Input
-                        type="date"
-                        aria-label={t('From')}
-                        value={from}
-                        min={range.earliest}
-                        max={to}
-                        onChange={(event) => setFrom(event.target.value)}
-                        className="h-9 w-40 rounded-full"
-                    />
-                    <Input
-                        type="date"
-                        aria-label={t('To')}
-                        value={to}
-                        min={from}
-                        max={today}
-                        onChange={(event) => setTo(event.target.value)}
-                        className="h-9 w-40 rounded-full"
-                    />
-                    <Button type="submit" size="sm">
-                        {t('Apply')}
-                    </Button>
-                    <InputError message={errors.from ?? errors.to} />
-                </form>
-            )}
+            <InputError message={errors.from ?? errors.to} />
         </div>
     );
 }

@@ -71,7 +71,7 @@ test('a custom range over a year is refused', function () {
 test('a report is shaped from google analytics rows and cached', function () {
     connectAnalytics();
     Analytics::shouldReceive('get')->andReturnUsing(fn ($period, array $metrics, array $dimensions = []) => collect(match (true) {
-        $dimensions === ['date'] => [['date' => CarbonImmutable::today(), 'activeUsers' => '5', 'sessions' => '7']],
+        $dimensions === ['date'] => [['date' => CarbonImmutable::today(), 'totalUsers' => '5', 'sessions' => '7', 'bounceRate' => '0.25']],
         $dimensions === [] => [array_fill_keys($metrics, '3')],
         default => [array_fill_keys($dimensions, 'x') + array_fill_keys($metrics, '2')],
     }));
@@ -83,7 +83,7 @@ test('a report is shaped from google analytics rows and cached', function () {
     expect($first['status'])->toBe('ok')
         ->and($first['data']['totals']['sessions'])->toBe(3)
         ->and($first['data']['trend'])->toHaveCount(7)
-        ->and(end($first['data']['trend']))->toMatchArray(['users' => 5, 'sessions' => 7])
+        ->and(end($first['data']['trend']))->toMatchArray(['totalUsers' => 5, 'sessions' => 7, 'bounceRate' => 0.25, 'screenPageViews' => 0])
         ->and($first['data']['channels'][0]['sessions'])->toBe(2)
         ->and($second)->toBe($first);
 });

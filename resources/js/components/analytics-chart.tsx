@@ -3,45 +3,60 @@ import { useId, useMemo } from 'react';
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
     ChartContainer,
+    ChartLegend,
+    ChartLegendContent,
     ChartTooltip,
     ChartTooltipContent,
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
+import { useFormats } from '@/lib/analytics';
 import type { TrendPoint } from '@/lib/analytics';
-import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-/** Users (filled) and sessions (line) per day. Default export so pages can lazy-load recharts. */
+export type Series = {
+    label: string;
+    value: (point: TrendPoint) => number;
+    /** Axis and tooltip format; plain numbers without it. */
+    format?: (value: number) => string;
+};
+
+const COLORS = ['var(--chart-1)', 'var(--chart-4)'];
+
+/**
+ * Up to two series per day: the first filled, the second a line, with a legend when there are two.
+ * Default export so pages can lazy-load recharts.
+ */
 export default function AnalyticsChart({
     trend,
+    series,
     compact = false,
 }: {
     trend: TrendPoint[];
+    series: Series[];
     compact?: boolean;
 }) {
-    const { t, locale } = useTranslation();
+    const { day } = useFormats();
     const reduce = useReducedMotion();
     const id = useId();
-    const config = {
-        users: { label: t('Users'), color: 'var(--chart-1)' },
-        sessions: { label: t('Sessions'), color: 'var(--chart-4)' },
-    } satisfies ChartConfig;
-    const data = useMemo(() => {
-        const day = new Intl.DateTimeFormat(locale, {
-            month: 'short',
-            day: 'numeric',
-        });
-
-        return trend.map((point) => ({
-            ...point,
-            label: day.format(new Date(point.date)),
-        }));
-    }, [trend, locale]);
+    const config = Object.fromEntries(
+        series.map((s, i) => [`s${i}`, { label: s.label, color: COLORS[i] }]),
+    ) satisfies ChartConfig;
+    const data = useMemo(
+        () =>
+            trend.map((point) => ({
+                label: day(new Date(point.date)),
+                ...Object.fromEntries(
+                    series.map((s, i) => [`s${i}`, s.value(point)]),
+                ),
+            })),
+        [trend, series, day],
+    );
+    const format = series[0].format;
 
     return (
         <ChartContainer
             config={config}
-            className={cn('aspect-auto w-full', compact ? 'h-28' : 'h-48')}
+            className={cn('aspect-auto w-full', compact ? 'h-20' : 'h-64')}
         >
             <AreaChart
                 accessibilityLayer
@@ -50,7 +65,7 @@ export default function AnalyticsChart({
             >
                 <defs>
                     <linearGradient
-                        id={`${id}-users`}
+                        id={`${id}-fill`}
                         x1="0"
                         y1="0"
                         x2="0"
@@ -58,12 +73,12 @@ export default function AnalyticsChart({
                     >
                         <stop
                             offset="0%"
-                            stopColor="var(--color-users)"
+                            stopColor="var(--color-s0)"
                             stopOpacity={0.18}
                         />
                         <stop
                             offset="100%"
-                            stopColor="var(--color-users)"
+                            stopColor="var(--color-s0)"
                             stopOpacity={0}
                         />
                     </linearGradient>
@@ -78,31 +93,48 @@ export default function AnalyticsChart({
                     hide={compact}
                 />
                 <YAxis
-                    width={40}
+                    width={48}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
+                    tickFormatter={format}
                     hide={compact}
                 />
                 <ChartTooltip
-                    content={<ChartTooltipContent indicator="line" />}
+                    content={
+                        <ChartTooltipContent
+                            indicator="line"
+                            formatter={
+                                format &&
+                                ((value) => (
+                                    <span className="font-medium tabular-nums">
+                                        {format(Number(value))}
+                                    </span>
+                                ))
+                            }
+                        />
+                    }
                 />
-                <Area
-                    dataKey="sessions"
-                    type="monotone"
-                    stroke="var(--color-sessions)"
-                    strokeWidth={1.5}
-                    fill="none"
-                    isAnimationActive={!reduce}
-                />
-                <Area
-                    dataKey="users"
-                    type="monotone"
-                    stroke="var(--color-users)"
-                    strokeWidth={2}
-                    fill={`url(#${id}-users)`}
-                    isAnimationActive={!reduce}
-                />
+                {!compact && series.length > 1 && (
+                    <ChartLegend
+                        verticalAlign="top"
+                        align="right"
+                        content={
+                            <ChartLegendContent className="justify-end pt-0 pb-3" />
+                        }
+                    />
+                )}
+                {series.map((_, i) => (
+                    <Area
+                        key={i}
+                        dataKey={`s${i}`}
+                        type="monotone"
+                        stroke={`var(--color-s${i})`}
+                        strokeWidth={i === 0 ? 2 : 1.5}
+                        fill={i === 0 ? `url(#${id}-fill)` : 'none'}
+                        isAnimationActive={!reduce}
+                    />
+                ))}
             </AreaChart>
         </ChartContainer>
     );

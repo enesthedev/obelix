@@ -1,14 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
 import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { Skeleton, SkeletonBox } from 'skullet/react';
 import { CountUp } from '@/components/count-up';
 import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
 import { changeNote, useFormats } from '@/lib/analytics';
-import type { Block, Report } from '@/lib/analytics';
+import type { Block, Report, TrendPoint } from '@/lib/analytics';
 import { useTranslation, useLocalizedRoute } from '@/lib/i18n';
 import { rise, stagger } from '@/lib/motion';
 import analyticsPage from '@/routes/analytics';
@@ -49,6 +49,13 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
     const data = analytics?.status === 'ok' ? analytics.data : null;
     const failed = analytics && !data;
     const { t } = useTranslation();
+    const series = useMemo(
+        () => [
+            { label: t('Users'), value: (p: TrendPoint) => p.totalUsers },
+            { label: t('Sessions'), value: (p: TrendPoint) => p.sessions },
+        ],
+        [t],
+    );
 
     return (
         <MotionPanel
@@ -73,8 +80,9 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
                     )}
                 </p>
             ) : (
-                <div className="grid gap-6">
-                    <div className="grid grid-cols-2 gap-6 sm:max-w-xl">
+                /* Figures on the left, a short trend beside them; stacked on narrow screens. */
+                <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-center">
+                    <div className="grid grid-cols-2 gap-6">
                         <Figure
                             label={t('Users')}
                             value={data?.totals.totalUsers}
@@ -89,7 +97,11 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
                     <div className="min-w-0">
                         {data ? (
                             <Suspense fallback={<ChartBox />}>
-                                <Chart trend={data.trend} compact />
+                                <Chart
+                                    trend={data.trend}
+                                    series={series}
+                                    compact
+                                />
                             </Suspense>
                         ) : (
                             <ChartBox />
@@ -119,11 +131,12 @@ function Figure({
                 data={value}
                 sample={1234}
                 label={t('Loading :name', { name: label })}
+                className="min-w-0"
             >
                 {(loaded) => (
                     <>
                         <CountUp value={loaded} format={integer} />
-                        <span className="block truncate text-xs text-muted-foreground">
+                        <span className="line-clamp-2 text-xs text-muted-foreground">
                             {/* The skeleton measures a typical note, so the reveal keeps its size. */}
                             {previous === undefined
                                 ? t(
@@ -143,7 +156,7 @@ function Figure({
 }
 
 function ChartBox() {
-    return <SkeletonBox height={112} width="100%" />;
+    return <SkeletonBox height={80} width="100%" />;
 }
 
 Dashboard.layout = {

@@ -7,7 +7,7 @@ The signed-in app is a quiet, editorial admin in the spirit of Ghost's: a white 
 - **Neutral first.** Black, white and greys carry the interface. Color is information, not decoration.
 - **One accent.** `brand` (cobalt) marks the selected thing and the main data line: active metric, chart, focus, icon in an active nav row.
 - **Pages read top-down.** Every page opens with a large title, then its content in cards. No top bar.
-- **Numbers are the content.** Values are large and tabular; their labels are short and muted, trends are a plain sentence.
+- **Numbers are the content.** Values are large and tabular; their labels are short and muted, trends are a signed percentage with the full sentence on hover.
 - **Motion answers people.** Pages fade in, selections slide, numbers count. Nothing moves on its own after that.
 
 ## Color
@@ -70,9 +70,9 @@ A typical data page (the starter dashboard ships empty):
 - **Search / command palette** (`components/command-palette.tsx`): cmd+K or the sidebar button. Lists everything in `navigation.ts`; add a page there and it is searchable.
 - **Page header** (`components/page-header.tsx`): title, description, actions on the right, optional link tabs with a sliding underline (settings uses them).
 - **Card** (`components/panel.tsx`, `Panel`): title, description and an optional action in the header.
-- **Metrics card:** tabs of label, value and trend sentence; the selected tab gets a cobalt dot and underline and drives one large area chart (`components/ui/chart.tsx`, with `recharts`).
+- **Metrics card:** tabs (`components/ui/tabs.tsx`) of label, value and a change pill: `+12%` on `positive`, `−8%` on `destructive`, muted at 0, judged by whether the change is good (a falling bounce rate is green); the trend sentence is the tab's tooltip. The selected tab gets a cobalt dot and underline and drives one large area chart (`components/analytics-chart.tsx`, with `recharts`).
+- **Ranked list:** a card with tabs for related lists and the ranking column's name on the right; rows `h-8`, label left (a country gets its flag), value right, behind them a `bg-muted` bar sized to the row's share of the largest.
 - **Table:** muted header, hairline rows, row hover `bg-accent/50`, status as an outline pill.
-- **Metric** (`components/metric.tsx`): icon tile, label, a large counted value and a trend sentence; links when it opens a page.
 - **Skeletons:** `skullet` (`Skeleton` with a sample in the final shape, `SkeletonBox` for charts), tokens `--skullet-*` in `app.css`. Every deferred block loads this way, never as a spinner.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.
 
