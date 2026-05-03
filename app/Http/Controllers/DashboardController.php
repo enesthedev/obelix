@@ -15,9 +15,11 @@ class DashboardController extends Controller
         $showsAnalytics = $request->user()->can(Permission::ViewAnalytics) && GoogleAnalytics::configured();
 
         return Inertia::render('dashboard', [
-            // The same cached 28-day report the Analytics page opens with, so both share one GA round.
+            // The same cached 28-day report the Analytics page opens with, so both share one GA round. A cached report
+            // goes out with the page; only a GA call is deferred behind a skeleton.
             'analytics' => $showsAnalytics
-                ? Inertia::defer(fn (): array => GoogleAnalytics::report(...GoogleAnalytics::lastDays(28)), 'analytics')
+                ? GoogleAnalytics::cachedReport(...GoogleAnalytics::lastDays(28))
+                    ?? Inertia::defer(fn (): array => GoogleAnalytics::report(...GoogleAnalytics::lastDays(28)), 'analytics')
                 : null,
         ]);
     }

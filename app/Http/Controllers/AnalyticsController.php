@@ -10,7 +10,8 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Google Analytics figures, read only. Both blocks are deferred, so the page paints first.
+ * Google Analytics figures, read only. A block GA has to be asked for is deferred, so the page paints first; a cached
+ * one comes with the page.
  */
 class AnalyticsController extends Controller
 {
@@ -46,8 +47,11 @@ class AnalyticsController extends Controller
                 'presets' => GoogleAnalytics::PRESETS,
                 'earliest' => GoogleAnalytics::EARLIEST,
             ],
-            'report' => Inertia::defer(fn (): array => GoogleAnalytics::report($from, $to)),
-            'realtime' => Inertia::defer(fn (): array => GoogleAnalytics::realtime(), 'realtime'),
+            // Cached blocks go out with the page; only a GA call is deferred behind a skeleton.
+            'report' => GoogleAnalytics::cachedReport($from, $to)
+                ?? Inertia::defer(fn (): array => GoogleAnalytics::report($from, $to)),
+            'realtime' => GoogleAnalytics::cachedRealtime()
+                ?? Inertia::defer(fn (): array => GoogleAnalytics::realtime(), 'realtime'),
         ]);
     }
 }

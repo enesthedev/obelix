@@ -5,6 +5,7 @@ use App\Settings\AnalyticsSettings;
 use App\Support\GoogleAnalytics;
 use Carbon\CarbonImmutable;
 use Google\ApiCore\ApiException;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Analytics\Facades\Analytics;
 
@@ -35,7 +36,7 @@ test('the page does not exist until google analytics is connected', function () 
         ->assertInertia(fn (Assert $page) => $page->where('features.analytics', false));
 });
 
-test('an admin gets the page with both blocks deferred', function () {
+test('an admin gets the page with both blocks deferred until they are cached', function () {
     connectAnalytics();
 
     $this->actingAs(User::factory()->admin()->create())
@@ -47,6 +48,16 @@ test('an admin gets the page with both blocks deferred', function () {
             ->where('features.analytics', true)
             ->missing('report')
             ->missing('realtime'));
+
+    // Cached blocks come with the page, so there is no skeleton to flash.
+    [$from, $to] = GoogleAnalytics::lastDays(7);
+    Cache::put("ga:123456789:report:{$from->toDateString()}:{$to->toDateString()}", ['data' => ['totals' => []], 'fetchedAt' => now()->toIso8601String()]);
+    Cache::put('ga:123456789:realtime', ['data' => ['activeUsers' => 3, 'countries' => []], 'fetchedAt' => now()->toIso8601String()]);
+
+    $this->get(route('analytics', ['range' => '7d']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('report.status', 'ok')
+            ->where('realtime.data.activeUsers', 3));
 });
 
 test('a custom range over a year is refused', function () {

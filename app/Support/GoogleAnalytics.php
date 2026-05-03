@@ -80,6 +80,27 @@ final class GoogleAnalytics
     }
 
     /**
+     * The report if it is already cached, without calling GA: the page can then send it with the first response
+     * instead of deferring it, so a cached report never flashes a skeleton.
+     *
+     * @return Block|null
+     */
+    public static function cachedReport(CarbonImmutable $from, CarbonImmutable $to): ?array
+    {
+        return self::peek("report:{$from->toDateString()}:{$to->toDateString()}");
+    }
+
+    /**
+     * The realtime block if it is already cached, without calling GA.
+     *
+     * @return Block|null
+     */
+    public static function cachedRealtime(): ?array
+    {
+        return self::peek('realtime');
+    }
+
+    /**
      * Active users in the last 30 minutes, the total and the top 10 countries.
      *
      * @return Block
@@ -104,6 +125,30 @@ final class GoogleAnalytics
     }
 
     /**
+     * A cache hit as a block, or null when the entry is missing or unreadable.
+     *
+     * @return Block|null
+     */
+    private static function peek(string $key): ?array
+    {
+        if (! self::configured()) {
+            return null;
+        }
+
+        $hit = Cache::get(self::cacheKey($key));
+
+        return is_array($hit) && is_array($hit['data'] ?? null) && is_string($hit['fetchedAt'] ?? null)
+            ? ['status' => 'ok', 'data' => $hit['data'], 'fetchedAt' => $hit['fetchedAt']]
+            : null;
+    }
+
+    /** Keyed by property, so connecting another one never shows the old figures. */
+    private static function cacheKey(string $key): string
+    {
+        return 'ga:'.app(AnalyticsSettings::class)->property_id.':'.$key;
+    }
+
+    /**
      * A cache hit, or one GA round under a lock so a burst of reloads makes one call. Failures are never cached.
      *
      * @param  Closure(): array<mixed>  $fetch
@@ -115,8 +160,7 @@ final class GoogleAnalytics
             return ['status' => 'not-configured', 'data' => null, 'fetchedAt' => null];
         }
 
-        // Keyed by property, so connecting another one never shows the old figures.
-        $key = 'ga:'.app(AnalyticsSettings::class)->property_id.':'.$key;
+        $key = self::cacheKey($key);
 
         try {
             $hit = Cache::get($key) ?? Cache::lock("{$key}:lock", 30)->block(20, fn () => Cache::remember(
