@@ -21,9 +21,11 @@ import {
 } from '@/components/ui/tooltip';
 import { useTranslation } from '@/lib/i18n';
 import { useNavigation } from '@/navigation';
-import { dashboard } from '@/routes';
+import { useLocalizedRoute } from '@/lib/i18n';
+import dashboard from '@/routes/dashboard';
 
 export function AppSidebar() {
+    const dashboardRoute = useLocalizedRoute(dashboard);
     const navigation = useNavigation();
     const { t } = useTranslation();
 
@@ -37,7 +39,7 @@ export function AppSidebar() {
                                 asChild
                                 className="h-9 gap-2.5 px-1 group-data-[collapsible=icon]:p-1! hover:bg-transparent active:bg-transparent"
                             >
-                                <Link href={dashboard()} prefetch>
+                                <Link href={dashboardRoute()} prefetch>
                                     <AppLogo />
                                 </Link>
                             </SidebarMenuButton>

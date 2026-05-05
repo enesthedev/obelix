@@ -44,3 +44,33 @@ test('a guest who opens a page in Turkish keeps Turkish on the login page', func
 
     $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('locale', 'tr'));
 });
+
+test('signed-in pages have a URL per language', function () {
+    $this->actingAs(User::factory()->create())->get('/tr/panel')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('locale', 'tr')
+            ->where('alternates', ['en' => url('/dashboard'), 'tr' => url('/tr/panel')]));
+
+    $this->get('/tr/ayarlar/profil')->assertOk();
+    $this->get('/settings/profile')->assertOk();
+});
+
+test('signed-in pages move to the user\'s saved language', function () {
+    $user = User::factory()->create(['locale' => 'tr']);
+
+    $this->actingAs($user)->get('/dashboard')->assertRedirect(url('/tr/panel'));
+    $this->get('/analytics?range=7d')->assertRedirect(url('/tr/analitik?range=7d'));
+
+    $user->update(['locale' => 'en']);
+    $this->get('/tr/panel')->assertRedirect(url('/dashboard'));
+});
+
+test('switching language on a signed-in page lands on that language\'s URL', function () {
+    $this->actingAs(User::factory()->create(['locale' => 'en']))
+        ->from('/dashboard')
+        ->followingRedirects()
+        ->put(route('locale.update'), ['locale' => 'tr'])
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('locale', 'tr')->url('/tr/panel'));
+});

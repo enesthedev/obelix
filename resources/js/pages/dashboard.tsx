@@ -9,9 +9,10 @@ import { Panel } from '@/components/panel';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
 import { changeNote, useFormats } from '@/lib/analytics';
 import type { Block, Report } from '@/lib/analytics';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation, useLocalizedRoute } from '@/lib/i18n';
 import { rise, stagger } from '@/lib/motion';
-import { analytics as analyticsPage, dashboard } from '@/routes';
+import analyticsPage from '@/routes/analytics';
+import dashboard from '@/routes/dashboard';
 
 // Lazy, so recharts loads only when there is a chart to draw.
 const Chart = lazy(() => import('@/components/analytics-chart'));
@@ -43,6 +44,7 @@ export default function Dashboard({ analytics }: Props) {
 }
 
 function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
+    const analyticsRoute = useLocalizedRoute(analyticsPage);
     const { analytics } = useDeferredBlocks({ analytics: block });
     const data = analytics?.status === 'ok' ? analytics.data : null;
     const failed = analytics && !data;
@@ -55,7 +57,7 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
             description={t('Last 28 days, from Google Analytics')}
             action={
                 <Link
-                    href={analyticsPage()}
+                    href={analyticsRoute()}
                     className="inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 >
                     {t('Open analytics')}
@@ -148,7 +150,7 @@ Dashboard.layout = {
     breadcrumbs: [
         {
             title: 'Dashboard',
-            href: dashboard(),
+            href: dashboard,
         },
     ],
 };

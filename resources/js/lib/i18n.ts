@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import type { RouteDefinition, RouteQueryOptions } from '@/wayfinder';
 
 type Replacements = Record<string, string | number>;
 
@@ -42,12 +43,31 @@ export function useTranslation() {
     };
 }
 
+/** A translated route as Wayfinder exports it: one route function per language (`import dashboard from '@/routes/dashboard'`). */
+export type LocalizedRoute = Record<
+    string,
+    (options?: RouteQueryOptions) => RouteDefinition<'get'>
+>;
+
+/** Tells a translated route's per-language map from a plain href (a URL or a route definition). */
+export function isLocalizedRoute(href: unknown): href is LocalizedRoute {
+    return typeof href === 'object' && href !== null && !('url' in href);
+}
+
+/** Picks a translated route's function for a language, falling back to the first one. */
+export function localizedRoute<T>(
+    routes: Record<string, T>,
+    locale: string,
+): T {
+    return routes[locale] ?? Object.values(routes)[0];
+}
+
 /**
- * A translated route (`->translate()` on the server) in the active language. Wayfinder exports one function per
- * language, so `useLocalizedRoute(home)()` with `import home from '@/routes/home'` links to `/` or `/tr`.
+ * A translated route (`->translate()` on the server) in the active language: `useLocalizedRoute(home)()` with
+ * `import home from '@/routes/home'` links to `/` or `/tr`.
  */
 export function useLocalizedRoute<T>(routes: Record<string, T>): T {
     const { locale } = usePage().props;
 
-    return routes[locale] ?? Object.values(routes)[0];
+    return localizedRoute(routes, locale);
 }

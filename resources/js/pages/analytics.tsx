@@ -42,10 +42,10 @@ import type {
     Status,
     Totals,
 } from '@/lib/analytics';
-import { useTranslation } from '@/lib/i18n';
+import { useTranslation, useLocalizedRoute } from '@/lib/i18n';
 import { rise, stagger } from '@/lib/motion';
 import { cn } from '@/lib/utils';
-import { analytics } from '@/routes';
+import analytics from '@/routes/analytics';
 
 type Props = {
     range: {
@@ -335,7 +335,7 @@ export default function Analytics({ range, ...deferred }: Props) {
 }
 
 Analytics.layout = {
-    breadcrumbs: [{ title: 'Analytics', href: analytics() }],
+    breadcrumbs: [{ title: 'Analytics', href: analytics }],
 };
 
 function topCountries(countries: Row[]) {
@@ -451,6 +451,7 @@ function Failure({ status }: { status: Status }) {
 function RangePicker({ range }: { range: Props['range'] }) {
     const { errors } = usePage().props as { errors: Record<string, string> };
     const { t, choice } = useTranslation();
+    const analyticsRoute = useLocalizedRoute(analytics);
     const [custom, setCustom] = useState(range.preset === null);
     const [from, setFrom] = useState(range.from);
     const [to, setTo] = useState(range.to);
@@ -458,7 +459,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
 
     const apply = (event: FormEvent) => {
         event.preventDefault();
-        router.get(analytics({ query: { from, to } }).url);
+        router.get(analyticsRoute({ query: { from, to } }).url);
     };
     const pill = (active: boolean) =>
         cn(
@@ -480,7 +481,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
                     return (
                         <Link
                             key={key}
-                            href={analytics({ query: { range: key } })}
+                            href={analyticsRoute({ query: { range: key } })}
                             aria-current={active ? 'page' : undefined}
                             onClick={() => setCustom(false)}
                             className={pill(active)}

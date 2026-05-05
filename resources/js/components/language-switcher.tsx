@@ -4,11 +4,14 @@ import { useTranslation } from '@/lib/i18n';
 import { update as updateLocale } from '@/routes/locale';
 
 /**
- * The shipped languages side by side. On a public page each one links to that page's own URL in the language, so
- * crawlers follow it; elsewhere it saves the choice (on the account when signed in, in the session otherwise).
+ * The shipped languages side by side. For a guest on a translated page each one links to that page's URL in the
+ * language, so crawlers follow it. Otherwise it saves the choice (on the account when signed in, in the session for a
+ * guest), and a signed-in page then moves to the saved language's URL.
  */
 export function LanguageSwitcher({ className }: { className?: string }) {
-    const { locale, locales, alternates } = usePage().props;
+    const { locale, locales, alternates, auth } = usePage().props;
+    // Signed in, the choice is saved on the account; the page then moves to that language's URL.
+    const linkTo = auth.user ? {} : alternates;
     const { t } = useTranslation();
     const link =
         'text-muted-foreground transition-colors hover:text-foreground';
@@ -27,10 +30,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
                     >
                         {label}
                     </span>
-                ) : alternates[code] ? (
+                ) : linkTo[code] ? (
                     <Link
                         key={code}
-                        href={alternates[code]}
+                        href={linkTo[code]}
                         hrefLang={code}
                         lang={code}
                         className={link}

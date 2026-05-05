@@ -14,14 +14,15 @@ Route::inertia('/', 'welcome')->name('home')->translate();
 Route::put('locale', LocaleController::class)->name('locale.update');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard')->translate();
 
     Route::get('analytics', AnalyticsController::class)
         ->middleware('can:'.Permission::ViewAnalytics->value)
-        ->name('analytics');
+        ->name('analytics')
+        ->translate();
 
     Route::middleware('can:'.Permission::ManageIntegrations->value)->group(function () {
-        Route::get('integrations', [IntegrationsController::class, 'edit'])->name('integrations.edit');
+        Route::get('integrations', [IntegrationsController::class, 'edit'])->name('integrations.edit')->translate();
         Route::put('integrations', [IntegrationsController::class, 'update'])->name('integrations.update');
         Route::delete('integrations', [IntegrationsController::class, 'destroy'])->name('integrations.destroy');
     });

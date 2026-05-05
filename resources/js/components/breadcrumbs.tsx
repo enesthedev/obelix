@@ -8,7 +8,7 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
-import { useTranslation } from '@/lib/i18n';
+import { isLocalizedRoute, localizedRoute, useTranslation } from '@/lib/i18n';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 export function Breadcrumbs({
@@ -16,7 +16,9 @@ export function Breadcrumbs({
 }: {
     breadcrumbs: BreadcrumbItemType[];
 }) {
-    const { t } = useTranslation();
+    const { t, locale } = useTranslation();
+    const hrefOf = (href: BreadcrumbItemType['href']) =>
+        isLocalizedRoute(href) ? localizedRoute(href, locale)() : href;
 
     return (
         <>
@@ -35,7 +37,7 @@ export function Breadcrumbs({
                                             </BreadcrumbPage>
                                         ) : (
                                             <BreadcrumbLink asChild>
-                                                <Link href={item.href}>
+                                                <Link href={hrefOf(item.href)}>
                                                     {t(item.title)}
                                                 </Link>
                                             </BreadcrumbLink>

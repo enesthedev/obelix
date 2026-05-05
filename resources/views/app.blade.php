@@ -16,7 +16,7 @@
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
         {{-- A public page lists its other languages; every other page stays out of search (docs/adr/0004-every-string-is-translatable.md) --}}
-        @if ($alternates = $page['props']['alternates'] ?? [])
+        @if (($alternates = $page['props']['alternates'] ?? []) && auth()->guest())
             <link rel="canonical" href="{{ $alternates[app()->getLocale()] }}">
             @hreflang
             <meta property="og:locale" content="{{ \App\Enums\Locale::from(app()->getLocale())->ogLocale() }}">

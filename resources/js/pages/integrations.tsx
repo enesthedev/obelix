@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { edit } from '@/routes/integrations';
+import editIntegrations from '@/routes/integrations/edit';
 
 type Props = {
     analytics: {
@@ -146,5 +146,5 @@ export default function Integrations({ analytics }: Props) {
 }
 
 Integrations.layout = {
-    breadcrumbs: [{ title: 'Integrations', href: edit() }],
+    breadcrumbs: [{ title: 'Integrations', href: editIntegrations }],
 };

@@ -1,12 +1,14 @@
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { dashboard, login } from '@/routes';
+import { login } from '@/routes';
+import dashboard from '@/routes/dashboard';
 import { register } from '@/routes';
-import { useTranslation } from '@/lib/i18n';
+import { useLocalizedRoute, useTranslation } from '@/lib/i18n';
 
 export default function Welcome() {
     const { auth } = usePage().props;
     const { t } = useTranslation();
+    const dashboardRoute = useLocalizedRoute(dashboard);
 
     return (
         <>
@@ -17,7 +19,7 @@ export default function Welcome() {
                         <LanguageSwitcher className="mr-auto" />
                         {auth.user ? (
                             <Link
-                                href={dashboard()}
+                                href={dashboardRoute()}
                                 className="inline-block rounded-sm border border-[#19140035] px-5 py-1.5 text-sm leading-normal text-[#1b1b18] hover:border-[#1915014a] dark:border-[#3E3E3A] dark:text-[#EDEDEC] dark:hover:border-[#62605b]"
                             >
                                 {t('Dashboard')}

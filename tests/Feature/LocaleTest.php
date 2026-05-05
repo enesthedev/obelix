@@ -30,8 +30,8 @@ test('a signed-in user saves the language on the account', function () {
     expect($user->fresh()->locale)->toBe(Locale::Tr)
         ->and($user->fresh()->preferredLocale())->toBe('tr');
 
-    $this->withHeader('Accept-Language', 'en')->get(route('profile.edit'))
-        ->assertInertia(fn (Assert $page) => $page->where('locale', 'tr'));
+    $this->withHeader('Accept-Language', 'en')->get('/settings/profile')
+        ->assertRedirect(url('/tr/ayarlar/profil'));
 });
 
 test('an unknown language is refused', function () {

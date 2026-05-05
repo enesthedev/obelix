@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useTranslation } from '@/lib/i18n';
-import { edit } from '@/routes/profile';
+import editProfile from '@/routes/profile/edit';
 import type { Auth } from '@/types';
 import { send } from '@/routes/verification';
 
@@ -152,7 +152,7 @@ Profile.layout = {
     breadcrumbs: [
         {
             title: 'Profile settings',
-            href: edit(),
+            href: editProfile,
         },
     ],
 };
