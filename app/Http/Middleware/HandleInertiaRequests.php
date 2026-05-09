@@ -7,7 +7,6 @@ use App\Support\GoogleAnalytics;
 use App\Support\Vite;
 use Enes\TranslatedRoutes\Facades\TranslatedRoutes;
 use Illuminate\Http\Request;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -61,9 +60,8 @@ class HandleInertiaRequests extends Middleware
             'locales' => array_map(fn (Locale $locale): array => ['code' => $locale->value, 'label' => $locale->label()], Locale::cases()),
             // Sent once per language: the client keeps it until the language changes.
             'translations' => Inertia::once(fn (): array => $this->translations($request))->as('translations.'.app()->getLocale()),
-            // This page in every language for a translated route (->translate()), empty elsewhere. Only the URL's own
-            // parameters are passed: the route's defaults (Route::inertia's component) would end up in the query.
-            'alternates' => TranslatedRoutes::alternates(parameters: Arr::only($request->route()?->parameters() ?? [], $request->route()?->parameterNames() ?? [])),
+            // This page in every language for a translated route (->translate()), empty elsewhere.
+            'alternates' => TranslatedRoutes::alternates(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
