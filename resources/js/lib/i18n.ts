@@ -41,3 +41,13 @@ export function useTranslation() {
             translate(translations, key, replacements, count),
     };
 }
+
+/**
+ * A translated route (`->translate()` on the server) in the active language. Wayfinder exports one function per
+ * language, so `useLocalizedRoute(home)()` with `import home from '@/routes/home'` links to `/` or `/tr`.
+ */
+export function useLocalizedRoute<T>(routes: Record<string, T>): T {
+    const { locale } = usePage().props;
+
+    return routes[locale] ?? Object.values(routes)[0];
+}

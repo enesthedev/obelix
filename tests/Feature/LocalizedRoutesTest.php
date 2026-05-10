@@ -4,8 +4,8 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the default language has unprefixed URLs and the other is prefixed', function () {
-    expect(route('home'))->toBe(url('/'))
-        ->and(route('tr.home'))->toBe(url('/tr'));
+    expect(route('home.en'))->toBe(url('/'))
+        ->and(route('home.tr'))->toBe(url('/tr'));
 
     $this->get('/')->assertOk()->assertInertia(fn (Assert $page) => $page->where('locale', 'en'));
     $this->get('/tr')->assertOk()->assertInertia(fn (Assert $page) => $page

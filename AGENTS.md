@@ -27,7 +27,7 @@ These rules win over the generic guidelines below when they conflict.
 - 0001: signed-in pages are never served from `public/`. Signed-out pages live in `pages/auth/` or `pages/welcome.tsx`; `resources/js/app.tsx` must not import the app shell or a signed-in page.
 - 0002: `DESIGN.md` and the tokens in `resources/css/app.css` are the only design source. Tokens only, no raw palette or hex classes, light theme only.
 - 0003: third-party keys live in encrypted settings classes (`app/Settings`), never `.env` or page props. Check permissions (`app/Enums/Permission.php`), never role names.
-- 0004: no hard-coded UI text: `t()` from `@/lib/i18n` in React, `__()` in PHP, English text as the key, Turkish in `lang/tr.json` (signed-out) or `lang/dashboard/tr.json` (signed-in). Public pages use `Route::localized` with slugs in `lang/{locale}/routes.php`.
+- 0004: no hard-coded UI text: `t()` from `@/lib/i18n` in React, `__()` in PHP, English text as the key, Turkish in `lang/tr.json` (signed-out) or `lang/dashboard/tr.json` (signed-in). Public pages are marked `->translate()` (enesthedev/translated-routes) with URIs in `lang/{locale}/routes.php`; link to them with `route('name')` in PHP and `useLocalizedRoute(...)` in React.
 
 ## Worktrees
 
@@ -267,5 +267,22 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 # Inertia + React
 
 - IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
+
+=== enesthedev/translated-routes/core rules ===
+
+## enesthedev/translated-routes
+
+Localized route URIs for Laravel 12/13 (`/about-us`, `/tr/hakkimizda`) from lang files, with locale detection from the URL, `route()` that follows the current locale, hreflang tags, sitemaps and 301s for renamed URIs. Do not add mcamara/laravel-localization or codezero/laravel-localized-routes next to it.
+
+- Translations live in `lang/{locale}/routes.php` (or one `lang/routes.php` keyed by locale). Key = the route URI as written in the route file, without group prefixes; value = the URI in that locale. Keep `{parameters}` in the value. `*` in a key matches exactly one segment.
+- A value may be a list `['current', 'old', ...]`: old URIs 301-redirect to the current one (GET routes only, parameters and query string kept). Use this instead of hand-written redirects when a URI is renamed.
+- Mark routes with `->translate()` or wrap them in `Route::translateGroup([...], fn () => ...)`. Inside a `translateGroup`, `->translate()` is redundant (a route is only ever localized once).
+- Each route becomes one route per key of `config('translated-routes.supported_locales')`, named `{name}.{locale}` (`about.en`, `about.tr`). The default locale has no URL prefix while `hide_default_locale` is true. The plain name (`about`) no longer exists as a route.
+- Generate URLs with `route('about')` (current locale) or `localized_route('about', $params, 'tr')` (a given locale). Do not build `/tr/...` strings by hand.
+- The locale comes from the matched route (`App::setLocale` on `RouteMatched`). Do not add locale-detecting middleware for translated routes.
+- Group prefixes (`Route::prefix('admin')`) are not translated; only the route's own URI is.
+- Put `@hreflang` in the `<head>` of layouts for translated pages; use `TranslatedRoutes::alternates()` for a language switcher.
+- Inertia: add the `share-inertia-locale` middleware to the web group; pages get `locale` (`current`, `alternates`) and a once prop `locales` (`default`, `supported`).
+- After editing lang route files, run `php artisan translated-routes:validate`; with `route:cache` enabled, re-run `php artisan route:cache`.
 
 </laravel-boost-guidelines>

@@ -2,6 +2,8 @@
 
 namespace App\Enums;
 
+use Enes\TranslatedRoutes\Facades\TranslatedRoutes;
+
 /**
  * The languages the app ships in. Add a case (and its lang files) to add a language.
  */
@@ -18,6 +20,15 @@ enum Locale: string
         };
     }
 
+    /** The language's name in English. */
+    public function englishName(): string
+    {
+        return match ($this) {
+            self::En => 'English',
+            self::Tr => 'Turkish',
+        };
+    }
+
     /** The Open Graph form, language_TERRITORY. */
     public function ogLocale(): string
     {
@@ -30,7 +41,7 @@ enum Locale: string
     /** The language with unprefixed URLs, from APP_LOCALE. */
     public static function default(): self
     {
-        return self::tryFrom((string) config('app.default_locale')) ?? self::En;
+        return self::tryFrom(TranslatedRoutes::defaultLocale()) ?? self::En;
     }
 
     public function isDefault(): bool

@@ -18,6 +18,7 @@
         {{-- A public page lists its other languages; every other page stays out of search (docs/adr/0004-every-string-is-translatable.md) --}}
         @if ($alternates = $page['props']['alternates'] ?? [])
             <link rel="canonical" href="{{ $alternates[app()->getLocale()] }}">
+            {{-- Not @hreflang: it builds from the route's defaults too, which adds Route::inertia's component as a query. --}}
             @foreach ($alternates as $code => $href)
                 <link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}">
             @endforeach

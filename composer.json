@@ -10,6 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "enesthedev/translated-routes": "^4.0",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.45.0",
@@ -84,6 +85,7 @@
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
+            "@php artisan translated-routes:validate",
             "@php artisan test"
         ],
         "post-autoload-dump": [

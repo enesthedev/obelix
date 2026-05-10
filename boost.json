@@ -10,6 +10,9 @@
     "guidelines": true,
     "mcp": true,
     "nightwatch": false,
+    "packages": [
+        "enesthedev/translated-routes"
+    ],
     "sail": false,
     "skills": [
         "infer-conventions",
@@ -20,6 +23,7 @@
         "wayfinder-development",
         "inertia-react-development",
         "tailwindcss-development",
+        "translated-routes-development",
         "ship"
     ]
 }
