@@ -15,6 +15,12 @@ These rules win over the generic guidelines below when they conflict.
 - Upstream: `.github/starter-kit-upstream` holds the last reviewed starter kit commit. When porting upstream changes, update it in the same commit.
 - `vite` is an alias of `vite-plus-core`. Change it only together with `vite-plus`, following the starter kit.
 
+## Branding
+
+- Obelix is a template; the product built on it has its own name and logo. Never hard-code a product name: read `config('app.name')` in PHP and the shared `name` prop in React.
+- The brand lives only in: `APP_NAME` (`.env`, `.env.example`, the fallbacks in `config/app.php` and `resources/js/start-app.tsx`), `resources/js/components/app-logo-icon.tsx`, `public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`, the tokens in `resources/css/app.css` with `DESIGN.md`, `.github/assets/logo-*.svg`, and `name` in `composer.json` and `package.json`. A new logo or name goes there and nowhere else.
+- To rebrand, update every place above in one commit, keep the logo an inline SVG in `currentColor`, generate the favicons from the same mark, and replace Obelix's name in `README.md` and `DESIGN.md` headings. Leave the Obelix references in `docs/adr` and the upstream workflow; they describe the template.
+
 ## Architecture decisions
 
 - `docs/adr` holds the hard rules. Read the relevant ADR before touching the build, routing, auth or UI foundations. Never work against an accepted ADR; propose a new one instead.

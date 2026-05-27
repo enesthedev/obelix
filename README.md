@@ -33,6 +33,21 @@ composer dev
 
 `composer setup` installs dependencies, creates the database, generates the agent files and turns on the Git hook.
 
+## Make it yours
+
+Obelix is a template: a project built on it shows its own name and logo, never Obelix's. The brand lives in these places only, so rebranding touches nothing else:
+
+| What                 | Where                                                                                              |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| Name                 | `APP_NAME` in `.env` and `.env.example`, and the fallbacks in `config/app.php` and `start-app.tsx` |
+| Logo mark            | `resources/js/components/app-logo-icon.tsx` (an inline SVG in `currentColor`)                      |
+| Favicon and app icon | `public/favicon.svg`, `public/favicon.ico`, `public/apple-touch-icon.png`                          |
+| Colours and type     | Tokens in `resources/css/app.css`, described in `DESIGN.md`                                        |
+| README logo          | `.github/assets/logo-light.svg`, `.github/assets/logo-dark.svg`                                    |
+| Package names        | `name` in `composer.json` and `package.json`                                                       |
+
+Ask your agent to "rebrand to <name>" with your logo SVG; it follows this table.
+
 ## Working with agents
 
 | To                         | Do                                                                   |
