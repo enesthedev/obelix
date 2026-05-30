@@ -21,6 +21,7 @@ These rules win over the generic guidelines below when they conflict.
 - 0001: signed-in pages are never served from `public/`. Signed-out pages live in `pages/auth/` or `pages/welcome.tsx`; `resources/js/app.tsx` must not import the app shell or a signed-in page.
 - 0002: `DESIGN.md` and the tokens in `resources/css/app.css` are the only design source. Tokens only, no raw palette or hex classes, light theme only.
 - 0003: third-party keys live in encrypted settings classes (`app/Settings`), never `.env` or page props. Check permissions (`app/Enums/Permission.php`), never role names.
+- 0004: no hard-coded UI text: `t()` from `@/lib/i18n` in React, `__()` in PHP, English text as the key, Turkish in `lang/tr.json` (signed-out) or `lang/dashboard/tr.json` (signed-in). Public pages use `Route::localized` with slugs in `lang/{locale}/routes.php`.
 
 ## Worktrees
 

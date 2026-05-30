@@ -7,6 +7,7 @@ Hard rules for Obelix. Every agent and contributor follows the accepted ones. To
 | [0001](0001-private-app-bundle.md)               | Signed-in pages are never served from `public/`                     | Accepted |
 | [0002](0002-design-source.md)                    | `DESIGN.md` and tokens are the only design source; light theme only | Accepted |
 | [0003](0003-integration-keys-and-permissions.md) | Integration keys in encrypted settings; access by permission        | Accepted |
+| [0004](0004-every-string-is-translatable.md)     | Every string is translatable; public URLs carry their language      | Accepted |
 
 ## Format
 

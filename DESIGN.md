@@ -33,6 +33,7 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code.
 - Scale: 12 meta · 14 body (default) · 16 card title · 28 page title and KPI values.
 - Page titles 700, card titles and values 600, labels 500. Sentence case everywhere; no all-caps labels.
 - Numbers use `tabular-nums`.
+- Text is translated and Turkish runs about 30% longer than English: no fixed-width labels or buttons, let text wrap or truncate.
 
 ## Shape and space
 

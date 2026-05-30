@@ -15,6 +15,7 @@
 - **Auth:** registration, password reset, email verification, two-factor authentication and passkeys.
 - **Rules from the first prompt:** [Laravel Boost](https://laravel.com/docs/boost) turns the project rules into instructions and skills for Claude Code, Codex, Amp, Factory and Grok.
 - **Your language:** agents reply in the language you write in. Code stays in English.
+- **English and Turkish built in:** every string is translatable, the account picks its language, and public pages get their own URL per language (`/about`, `/tr/hakkimizda`) with hreflang links.
 - **Clean history:** commits with AI attribution are rejected locally and in CI.
 
 A dashboard theme and a component set are on the way.
