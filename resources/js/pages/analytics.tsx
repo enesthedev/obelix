@@ -30,22 +30,19 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
-import {
-    changeNote,
-    duration,
-    integer,
-    percent,
-    perUser,
-} from '@/lib/analytics';
+import { changeNote, perUser, useFormats } from '@/lib/analytics';
 import type {
     Block,
     BreakdownKey,
+    Formats,
+    Translate,
     Realtime,
     Report,
     Row,
     Status,
     Totals,
 } from '@/lib/analytics';
+import { useTranslation } from '@/lib/i18n';
 import { rise, stagger } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { analytics } from '@/routes';
@@ -73,7 +70,7 @@ const TOTAL_CARDS: {
     icon: LucideIcon;
     label: string;
     pick: (t: Totals) => number;
-    format?: (n: number) => string;
+    format?: 'percent' | 'duration';
 }[] = [
     { icon: Users, label: 'Users', pick: (t) => t.totalUsers },
     { icon: UserPlus, label: 'New users', pick: (t) => t.newUsers },
@@ -82,22 +79,22 @@ const TOTAL_CARDS: {
         icon: Percent,
         label: 'Engagement rate',
         pick: (t) => t.engagementRate,
-        format: percent,
+        format: 'percent',
     },
     {
         icon: Clock,
         label: 'Average engagement time',
         pick: avgEngagement,
-        format: duration,
+        format: 'duration',
     },
     { icon: Activity, label: 'Key events', pick: (t) => t.keyEvents },
 ];
 
-type Column = [string, (row: Row) => string];
+type Column = [string, (row: Row, f: Formats) => string];
 
 const count = (name: string, key: string): Column => [
     name,
-    (r) => integer(+r[key]),
+    (r, f) => f.integer(+r[key]),
 ];
 const SESSION_COLUMNS = [
     count('Sessions', 'sessions'),
@@ -148,8 +145,8 @@ const BREAKDOWNS: {
             count('Users', 'activeUsers'),
             [
                 'Avg. time',
-                (r) =>
-                    duration(
+                (r, f) =>
+                    f.duration(
                         perUser(+r.userEngagementDuration, +r.activeUsers),
                     ),
             ],
@@ -162,7 +159,7 @@ const BREAKDOWNS: {
         label: (r) => r.landingPage,
         columns: [
             count('Sessions', 'sessions'),
-            ['Engaged', (r) => percent(+r.engagementRate)],
+            ['Engaged', (r, f) => f.percent(+r.engagementRate)],
             count('Key events', 'keyEvents'),
         ],
     },
@@ -205,14 +202,15 @@ const SAMPLE_ROWS: Row[] = Array.from(
     () => new Proxy({}, { get: () => 1234 }) as Row,
 );
 
-const UPDATED = new Intl.RelativeTimeFormat('en-US', { numeric: 'auto' });
-
-function updatedLine(fetchedAt: string) {
+function updatedLine(fetchedAt: string, t: Translate, locale: string) {
     const minutes = Math.round(
         (new Date(fetchedAt).getTime() - Date.now()) / 60000,
     );
+    const when = new Intl.RelativeTimeFormat(locale, {
+        numeric: 'auto',
+    }).format(minutes, 'minute');
 
-    return `Updated ${UPDATED.format(minutes, 'minute')}, refreshed every 15 minutes.`;
+    return t('Updated :when, refreshed every 15 minutes.', { when });
 }
 
 const MotionPanel = motion.create(Panel);
@@ -230,10 +228,19 @@ export default function Analytics({ range, ...deferred }: Props) {
     const failed = report && report.status !== 'ok' ? report.status : null;
     const live = realtime?.status === 'ok' ? realtime.data : null;
     const days = data?.trend.length ?? 0;
-    const totalCard = ({ pick, ...card }: (typeof TOTAL_CARDS)[number]) => (
+    const f = useFormats();
+    const { t, locale } = f;
+    const totalCard = ({
+        pick,
+        format,
+        icon,
+        label,
+    }: (typeof TOTAL_CARDS)[number]) => (
         <Metric
-            key={card.label}
-            {...card}
+            key={label}
+            icon={icon}
+            label={t(label)}
+            format={format && f[format]}
             value={report && (data ? pick(data.totals) : null)}
             note={
                 data
@@ -241,9 +248,11 @@ export default function Analytics({ range, ...deferred }: Props) {
                           pick(data.totals),
                           pick(data.previousTotals),
                           days,
+                          t,
+                          f.integer,
                       )
                     : failed
-                      ? 'Unavailable'
+                      ? t('Unavailable')
                       : undefined
             }
         />
@@ -251,13 +260,13 @@ export default function Analytics({ range, ...deferred }: Props) {
 
     return (
         <>
-            <Head title="Analytics" />
+            <Head title={t('Analytics')} />
             <PageHeader
-                title="Analytics"
+                title={t('Analytics')}
                 description={
                     report?.fetchedAt
-                        ? updatedLine(report.fetchedAt)
-                        : 'Visitors from Google Analytics'
+                        ? updatedLine(report.fetchedAt, t, locale)
+                        : t('Visitors from Google Analytics')
                 }
                 actions={<RangePicker range={range} />}
             />
@@ -277,12 +286,13 @@ export default function Analytics({ range, ...deferred }: Props) {
                     {TOTAL_CARDS.slice(0, 3).map(totalCard)}
                     <Metric
                         icon={Radio}
-                        label="Active users, last 30 minutes"
+                        label={t('Active users, last 30 minutes')}
                         value={realtime && (live ? live.activeUsers : null)}
                         note={
                             live
-                                ? topCountries(live.countries)
-                                : realtime && 'Unavailable'
+                                ? topCountries(live.countries) ||
+                                  t('Nobody here right now')
+                                : realtime && t('Unavailable')
                         }
                     />
                     {TOTAL_CARDS.slice(3).map(totalCard)}
@@ -292,8 +302,11 @@ export default function Analytics({ range, ...deferred }: Props) {
                     <>
                         <MotionPanel
                             variants={rise}
-                            title="Users over time"
-                            description={`Users and sessions per day, ${range.from} to ${range.to}`}
+                            title={t('Users over time')}
+                            description={t(
+                                'Users and sessions per day, :from to :to',
+                                { from: range.from, to: range.to },
+                            )}
                         >
                             {data ? (
                                 <Suspense fallback={<ChartBox />}>
@@ -328,7 +341,7 @@ Analytics.layout = {
 function topCountries(countries: Row[]) {
     const top = countries.slice(0, 3).map((c) => c.country);
 
-    return top.length ? top.join(', ') : 'Nobody here right now';
+    return top.join(', ');
 }
 
 // A fixed top 10 from GA, so a plain ranked table: no search, sort or paging.
@@ -345,18 +358,25 @@ function Breakdown({
     label: (row: Row) => ReactNode;
     columns: Column[];
 }) {
+    const f = useFormats();
+    const { t } = f;
+
     return (
-        <MotionPanel variants={rise} title={title} description={description}>
+        <MotionPanel
+            variants={rise}
+            title={t(title)}
+            description={description && t(description)}
+        >
             {/* Capped so a long breakdown scrolls inside its card instead of stretching the column. */}
             <Skeleton
                 data={rows}
                 sample={SAMPLE_ROWS}
-                label={`Loading ${title}`}
+                label={t('Loading :name', { name: t(title) })}
             >
                 {(loaded) =>
                     loaded.length === 0 ? (
                         <p className="rounded-lg bg-muted p-6 text-center text-muted-foreground">
-                            Nothing in this range yet.
+                            {t('Nothing in this range yet.')}
                         </p>
                     ) : (
                         <div className="-mx-5 md:-mx-6 [&>[data-slot=table-container]]:max-h-[26rem] [&>[data-slot=table-container]]:overflow-y-auto">
@@ -364,14 +384,14 @@ function Breakdown({
                                 <TableHeader className="sticky top-0 z-10 bg-card">
                                     <TableRow>
                                         <TableHead className="w-1/2 pl-5 md:pl-6">
-                                            {title}
+                                            {t(title)}
                                         </TableHead>
                                         {columns.map(([name]) => (
                                             <TableHead
                                                 key={name}
                                                 className="text-right last:pr-5 md:last:pr-6"
                                             >
-                                                {name}
+                                                {t(name)}
                                             </TableHead>
                                         ))}
                                     </TableRow>
@@ -387,7 +407,7 @@ function Breakdown({
                                                     key={name}
                                                     className="text-right tabular-nums last:pr-5 md:last:pr-6"
                                                 >
-                                                    {cell(row)}
+                                                    {cell(row, f)}
                                                 </TableCell>
                                             ))}
                                         </TableRow>
@@ -407,6 +427,7 @@ function ChartBox() {
 }
 
 function Failure({ status }: { status: Status }) {
+    const { t } = useTranslation();
     const [title, body] =
         status === 'quota'
             ? [
@@ -420,8 +441,8 @@ function Failure({ status }: { status: Status }) {
 
     return (
         <Alert variant="destructive">
-            <AlertTitle>{title}</AlertTitle>
-            <AlertDescription>{body}</AlertDescription>
+            <AlertTitle>{t(title)}</AlertTitle>
+            <AlertDescription>{t(body)}</AlertDescription>
         </Alert>
     );
 }
@@ -429,6 +450,7 @@ function Failure({ status }: { status: Status }) {
 // Presets as one segmented pill; Custom opens two date inputs and Apply.
 function RangePicker({ range }: { range: Props['range'] }) {
     const { errors } = usePage().props as { errors: Record<string, string> };
+    const { t, choice } = useTranslation();
     const [custom, setCustom] = useState(range.preset === null);
     const [from, setFrom] = useState(range.from);
     const [to, setTo] = useState(range.to);
@@ -449,7 +471,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
     return (
         <div className="grid gap-3 sm:justify-items-end">
             <nav
-                aria-label="Date range"
+                aria-label={t('Date range')}
                 className="inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1"
             >
                 {Object.entries(range.presets).map(([key, days]) => {
@@ -463,7 +485,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
                             onClick={() => setCustom(false)}
                             className={pill(active)}
                         >
-                            {days} days
+                            {choice(':count day|:count days', days)}
                         </Link>
                     );
                 })}
@@ -474,7 +496,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
                     className={pill(custom)}
                 >
                     <CalendarRange aria-hidden className="mr-1.5 size-4" />
-                    Custom
+                    {t('Custom')}
                 </button>
             </nav>
             {custom && (
@@ -484,7 +506,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
                 >
                     <Input
                         type="date"
-                        aria-label="From"
+                        aria-label={t('From')}
                         value={from}
                         min={range.earliest}
                         max={to}
@@ -493,7 +515,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
                     />
                     <Input
                         type="date"
-                        aria-label="To"
+                        aria-label={t('To')}
                         value={to}
                         min={from}
                         max={today}
@@ -501,7 +523,7 @@ function RangePicker({ range }: { range: Props['range'] }) {
                         className="h-9 w-40 rounded-full"
                     />
                     <Button type="submit" size="sm">
-                        Apply
+                        {t('Apply')}
                     </Button>
                     <InputError message={errors.from ?? errors.to} />
                 </form>

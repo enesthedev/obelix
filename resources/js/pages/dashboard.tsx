@@ -7,8 +7,9 @@ import { CountUp } from '@/components/count-up';
 import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
-import { changeNote, integer } from '@/lib/analytics';
+import { changeNote, useFormats } from '@/lib/analytics';
 import type { Block, Report } from '@/lib/analytics';
+import { useTranslation } from '@/lib/i18n';
 import { rise, stagger } from '@/lib/motion';
 import { analytics as analyticsPage, dashboard } from '@/routes';
 
@@ -23,10 +24,12 @@ type Props = {
 };
 
 export default function Dashboard({ analytics }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title="Dashboard" />
-            <PageHeader title="Dashboard" />
+            <Head title={t('Dashboard')} />
+            <PageHeader title={t('Dashboard')} />
             <motion.div
                 variants={stagger}
                 initial="initial"
@@ -43,18 +46,19 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
     const { analytics } = useDeferredBlocks({ analytics: block });
     const data = analytics?.status === 'ok' ? analytics.data : null;
     const failed = analytics && !data;
+    const { t } = useTranslation();
 
     return (
         <MotionPanel
             variants={rise}
-            title="Visitors"
-            description="Last 28 days, from Google Analytics"
+            title={t('Visitors')}
+            description={t('Last 28 days, from Google Analytics')}
             action={
                 <Link
                     href={analyticsPage()}
                     className="inline-flex items-center gap-1 rounded-full px-2 py-1 font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
                 >
-                    Open analytics
+                    {t('Open analytics')}
                     <ArrowUpRight aria-hidden className="size-4" />
                 </Link>
             }
@@ -62,19 +66,20 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
         >
             {failed ? (
                 <p className="rounded-lg bg-muted p-6 text-center text-muted-foreground">
-                    Google Analytics is unavailable right now. The Analytics
-                    page says why.
+                    {t(
+                        'Google Analytics is unavailable right now. The Analytics page says why.',
+                    )}
                 </p>
             ) : (
                 <div className="grid gap-6">
                     <div className="grid grid-cols-2 gap-6 sm:max-w-xl">
                         <Figure
-                            label="Users"
+                            label={t('Users')}
                             value={data?.totals.totalUsers}
                             previous={data?.previousTotals.totalUsers}
                         />
                         <Figure
-                            label="Sessions"
+                            label={t('Sessions')}
                             value={data?.totals.sessions}
                             previous={data?.previousTotals.sessions}
                         />
@@ -103,18 +108,30 @@ function Figure({
     value: number | undefined;
     previous: number | undefined;
 }) {
+    const { t, integer } = useFormats();
+
     return (
         <div className="grid min-w-0 gap-1">
             <span className="font-medium text-muted-foreground">{label}</span>
-            <Skeleton data={value} sample={1234} label={`Loading ${label}`}>
+            <Skeleton
+                data={value}
+                sample={1234}
+                label={t('Loading :name', { name: label })}
+            >
                 {(loaded) => (
                     <>
                         <CountUp value={loaded} format={integer} />
                         <span className="block truncate text-xs text-muted-foreground">
                             {/* The skeleton measures a typical note, so the reveal keeps its size. */}
                             {previous === undefined
-                                ? 'Up 10% compared to the previous 28 days'
-                                : changeNote(loaded, previous, 28)}
+                                ? t(
+                                      'Up :percent% compared to the previous :days days',
+                                      {
+                                          percent: integer(10),
+                                          days: integer(28),
+                                      },
+                                  )
+                                : changeNote(loaded, previous, 28, t, integer)}
                         </span>
                     </>
                 )}

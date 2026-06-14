@@ -8,17 +8,8 @@ import {
 } from '@/components/ui/chart';
 import type { ChartConfig } from '@/components/ui/chart';
 import type { TrendPoint } from '@/lib/analytics';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-
-const config = {
-    users: { label: 'Users', color: 'var(--chart-1)' },
-    sessions: { label: 'Sessions', color: 'var(--chart-4)' },
-} satisfies ChartConfig;
-
-const day = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-});
 
 /** Users (filled) and sessions (line) per day. Default export so pages can lazy-load recharts. */
 export default function AnalyticsChart({
@@ -28,16 +19,24 @@ export default function AnalyticsChart({
     trend: TrendPoint[];
     compact?: boolean;
 }) {
+    const { t, locale } = useTranslation();
     const reduce = useReducedMotion();
     const id = useId();
-    const data = useMemo(
-        () =>
-            trend.map((point) => ({
-                ...point,
-                label: day.format(new Date(point.date)),
-            })),
-        [trend],
-    );
+    const config = {
+        users: { label: t('Users'), color: 'var(--chart-1)' },
+        sessions: { label: t('Sessions'), color: 'var(--chart-4)' },
+    } satisfies ChartConfig;
+    const data = useMemo(() => {
+        const day = new Intl.DateTimeFormat(locale, {
+            month: 'short',
+            day: 'numeric',
+        });
+
+        return trend.map((point) => ({
+            ...point,
+            label: day.format(new Date(point.date)),
+        }));
+    }, [trend, locale]);
 
     return (
         <ChartContainer

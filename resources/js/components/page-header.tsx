@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useTranslation } from '@/lib/i18n';
 import { slide } from '@/lib/motion';
 import { cn, toUrl } from '@/lib/utils';
 import type { NavItem } from '@/types';
@@ -49,11 +50,12 @@ export function PageHeader({
 
 function PageTabs({ items }: { items: NavItem[] }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { t } = useTranslation();
 
     return (
         <nav
             className="-mb-px flex gap-6 overflow-x-auto border-b"
-            aria-label="Sections"
+            aria-label={t('Sections')}
         >
             {items.map((item) => {
                 const isActive = isCurrentOrParentUrl(item.href);
@@ -71,7 +73,7 @@ function PageTabs({ items }: { items: NavItem[] }) {
                                 : 'text-muted-foreground hover:text-foreground',
                         )}
                     >
-                        {item.title}
+                        {t(item.title)}
                         {isActive && (
                             <motion.span
                                 layoutId="page-tab"

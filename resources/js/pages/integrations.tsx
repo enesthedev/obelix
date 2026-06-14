@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { edit } from '@/routes/integrations';
 
@@ -21,12 +22,14 @@ type Props = {
 };
 
 export default function Integrations({ analytics }: Props) {
+    const { t } = useTranslation();
+
     return (
         <>
-            <Head title="Integrations" />
+            <Head title={t('Integrations')} />
             <PageHeader
-                title="Integrations"
-                description="Connect the services your app reads from"
+                title={t('Integrations')}
+                description={t('Connect the services your app reads from')}
             />
 
             <div className="max-w-xl space-y-6 px-4 py-8 md:px-8">
@@ -34,7 +37,9 @@ export default function Integrations({ analytics }: Props) {
                     <Heading
                         variant="small"
                         title="Google Analytics"
-                        description="Shows visitor figures on the dashboard and the Analytics page."
+                        description={t(
+                            'Shows visitor figures on the dashboard and the Analytics page.',
+                        )}
                     />
                     <Badge
                         variant="outline"
@@ -44,7 +49,9 @@ export default function Integrations({ analytics }: Props) {
                                 'border-brand/30 bg-brand-soft text-brand',
                         )}
                     >
-                        {analytics.configured ? 'Connected' : 'Not connected'}
+                        {analytics.configured
+                            ? t('Connected')
+                            : t('Not connected')}
                     </Badge>
                 </div>
 
@@ -57,7 +64,9 @@ export default function Integrations({ analytics }: Props) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="property_id">Property ID</Label>
+                                <Label htmlFor="property_id">
+                                    {t('Property ID')}
+                                </Label>
                                 <Input
                                     id="property_id"
                                     name="property_id"
@@ -71,7 +80,7 @@ export default function Integrations({ analytics }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="client_email">
-                                    Service account email
+                                    {t('Service account email')}
                                 </Label>
                                 <Input
                                     id="client_email"
@@ -85,7 +94,9 @@ export default function Integrations({ analytics }: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="private_key">Private key</Label>
+                                <Label htmlFor="private_key">
+                                    {t('Private key')}
+                                </Label>
                                 <Textarea
                                     id="private_key"
                                     name="private_key"
@@ -96,21 +107,24 @@ export default function Integrations({ analytics }: Props) {
                                     required={!analytics.hasPrivateKey}
                                     placeholder={
                                         analytics.hasPrivateKey
-                                            ? 'Saved. Paste a new key to replace it.'
+                                            ? t(
+                                                  'Saved. Paste a new key to replace it.',
+                                              )
                                             : '-----BEGIN PRIVATE KEY-----'
                                     }
                                 />
                                 <p className="text-xs text-muted-foreground">
-                                    From the service account's JSON key. Give
-                                    that account Viewer access on the GA4
-                                    property. The key is stored encrypted and
-                                    never shown again.
+                                    {t(
+                                        "From the service account's JSON key. Give that account Viewer access on the GA4 property. The key is stored encrypted and never shown again.",
+                                    )}
                                 </p>
                                 <InputError message={errors.private_key} />
                             </div>
 
                             <div className="flex items-center gap-3">
-                                <Button disabled={processing}>Save</Button>
+                                <Button disabled={processing}>
+                                    {t('Save')}
+                                </Button>
                                 {analytics.configured && (
                                     <Button variant="outline" asChild>
                                         <Link
@@ -118,7 +132,7 @@ export default function Integrations({ analytics }: Props) {
                                             as="button"
                                             preserveScroll
                                         >
-                                            Disconnect
+                                            {t('Disconnect')}
                                         </Link>
                                     </Button>
                                 )}

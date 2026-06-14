@@ -19,11 +19,13 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { useTranslation } from '@/lib/i18n';
 import { useNavigation } from '@/navigation';
 import { dashboard } from '@/routes';
 
 export function AppSidebar() {
     const navigation = useNavigation();
+    const { t } = useTranslation();
 
     return (
         <Sidebar collapsible="icon">
@@ -46,7 +48,7 @@ export function AppSidebar() {
                             <SidebarTrigger className="size-8 shrink-0 text-muted-foreground hover:text-foreground" />
                         </TooltipTrigger>
                         <TooltipContent side="right">
-                            Toggle sidebar{' '}
+                            {t('Toggle sidebar')}{' '}
                             <kbd className="ml-1 opacity-70">⌘B</kbd>
                         </TooltipContent>
                     </Tooltip>

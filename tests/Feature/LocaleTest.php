@@ -42,3 +42,11 @@ test('validation messages follow the language', function () {
     $this->withSession(['locale' => 'tr'])->post(route('login.store'), [])
         ->assertSessionHasErrors(['email' => 'E-posta mutlaka gereklidir.']);
 });
+
+test('guests are not sent the signed-in strings', function () {
+    $this->withSession(['locale' => 'tr'])->get(route('login'))
+        ->assertInertia(fn (Assert $page) => $page->missing('translations.Open analytics'));
+
+    $this->actingAs(User::factory()->create(['locale' => 'tr']))->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->has('translations.Open analytics'));
+});

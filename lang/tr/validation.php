@@ -159,6 +159,12 @@ return [
     'url' => ':Attribute mutlaka geçerli bir URL olmalıdır.',
     'uuid' => ':Attribute mutlaka geçerli bir UUID olmalıdır.',
     'attributes' => [
+        'client_email' => 'istemci e-postası',
+        'from' => 'başlangıç',
+        'locale' => 'dil',
+        'private_key' => 'özel anahtar',
+        'property_id' => 'mülk kimliği',
+        'to' => 'bitiş',
         'address' => 'adres',
         'affiliate_url' => 'bağlı kuruluş URL\'si',
         'age' => 'yaş',

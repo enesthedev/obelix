@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Skeleton } from 'skullet/react';
 import { CountUp } from '@/components/count-up';
-import { integer } from '@/lib/analytics';
+import { useFormats } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 /**
@@ -15,7 +15,7 @@ export function Metric({
     icon: Icon,
     label,
     value,
-    format = integer,
+    format,
     note,
     href,
     className,
@@ -30,9 +30,15 @@ export function Metric({
     className?: string;
     children?: ReactNode;
 }) {
+    const { t, integer } = useFormats();
     // While loading, the skeleton measures a typical note, so the card keeps its height on reveal.
     const shownNote =
-        value === undefined ? 'Up 10% compared to the previous 28 days' : note;
+        value === undefined
+            ? t('Up :percent% compared to the previous :days days', {
+                  percent: integer(10),
+                  days: integer(28),
+              })
+            : note;
     const noteLine = shownNote && (
         <span className="block truncate text-xs text-muted-foreground">
             {shownNote}
@@ -53,12 +59,15 @@ export function Metric({
                     <Skeleton
                         data={value}
                         sample={1234}
-                        label={`Loading ${label}`}
+                        label={t('Loading :name', { name: label })}
                         className="min-w-0"
                     >
                         {(loaded) => (
                             <>
-                                <CountUp value={loaded} format={format} />
+                                <CountUp
+                                    value={loaded}
+                                    format={format ?? integer}
+                                />
                                 {noteLine}
                             </>
                         )}

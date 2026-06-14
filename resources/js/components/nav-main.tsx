@@ -8,6 +8,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useTranslation } from '@/lib/i18n';
 import { slide } from '@/lib/motion';
 import type { NavItem } from '@/types';
 
@@ -19,10 +20,11 @@ export function NavMain({
     items: NavItem[];
 }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { t } = useTranslation();
 
     return (
         <SidebarGroup className="px-2 py-0">
-            {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
+            {label && <SidebarGroupLabel>{t(label)}</SidebarGroupLabel>}
             <SidebarMenu className="gap-1">
                 {items.map((item) => {
                     const isActive = isCurrentOrParentUrl(item.href);
@@ -32,7 +34,7 @@ export function NavMain({
                             <SidebarMenuButton
                                 asChild
                                 isActive={isActive}
-                                tooltip={{ children: item.title }}
+                                tooltip={{ children: t(item.title) }}
                                 className="font-medium text-sidebar-foreground/80 transition-colors duration-150 hover:text-sidebar-foreground data-[active=true]:bg-transparent data-[active=true]:text-sidebar-foreground [&[data-active=true]>svg]:text-brand"
                             >
                                 <Link
@@ -51,7 +53,7 @@ export function NavMain({
                                         <item.icon className="relative" />
                                     )}
                                     <span className="relative">
-                                        {item.title}
+                                        {t(item.title)}
                                     </span>
                                 </Link>
                             </SidebarMenuButton>

@@ -10,6 +10,7 @@ import {
     CommandList,
 } from '@/components/ui/command';
 import { useSidebar } from '@/components/ui/sidebar';
+import { useTranslation } from '@/lib/i18n';
 import { toUrl } from '@/lib/utils';
 import { useNavigation } from '@/navigation';
 import type { NavItem } from '@/types';
@@ -19,12 +20,13 @@ export function CommandPalette() {
     const [open, setOpen] = useState(false);
     const { setOpenMobile } = useSidebar();
     const navigation = useNavigation();
+    const { t } = useTranslation();
     const groups = [
         ...navigation.main.map((group) => ({
-            heading: group.label ?? 'Pages',
+            heading: t(group.label ?? 'Pages'),
             items: group.items,
         })),
-        { heading: 'Settings', items: navigation.settings },
+        { heading: t('Settings'), items: navigation.settings },
     ];
 
     useEffect(() => {
@@ -56,7 +58,7 @@ export function CommandPalette() {
                 <span className="flex items-center gap-2">
                     <Search className="size-4" />
                     <span className="group-data-[collapsible=icon]:hidden">
-                        Search
+                        {t('Search')}
                     </span>
                 </span>
                 <kbd className="rounded-md px-1.5 text-xs text-muted-foreground/80 group-data-[collapsible=icon]:hidden">
@@ -64,9 +66,11 @@ export function CommandPalette() {
                 </kbd>
             </button>
             <CommandDialog open={open} onOpenChange={setOpen}>
-                <CommandInput placeholder="Search pages and settings" />
+                <CommandInput placeholder={t('Search pages and settings')} />
                 <CommandList>
-                    <CommandEmpty>Nothing matches that search.</CommandEmpty>
+                    <CommandEmpty>
+                        {t('Nothing matches that search.')}
+                    </CommandEmpty>
                     {groups.map((group) => (
                         <CommandGroup
                             key={group.heading}
@@ -75,11 +79,11 @@ export function CommandPalette() {
                             {group.items.map((item) => (
                                 <CommandItem
                                     key={toUrl(item.href)}
-                                    value={`${group.heading} ${item.title}`}
+                                    value={`${group.heading} ${t(item.title)}`}
                                     onSelect={() => go(item)}
                                 >
                                     {item.icon && <item.icon />}
-                                    {item.title}
+                                    {t(item.title)}
                                 </CommandItem>
                             ))}
                         </CommandGroup>
