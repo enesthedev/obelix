@@ -2,10 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Locale;
 use App\Support\GoogleAnalytics;
 use App\Support\Vite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite as ViteFacade;
+use Inertia\Inertia;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -53,7 +55,32 @@ class HandleInertiaRequests extends Middleware
             'features' => [
                 'analytics' => fn (): bool => (bool) $request->user() && GoogleAnalytics::configured(),
             ],
+            'locale' => app()->getLocale(),
+            'locales' => array_map(fn (Locale $locale): array => ['code' => $locale->value, 'label' => $locale->label()], Locale::cases()),
+            // Sent once per language: the client keeps it until the language changes.
+            'translations' => Inertia::once(fn (): array => $this->translations($request))->as('translations.'.app()->getLocale()),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * The strings the frontend's t() reads. Signed-in strings are added only for a signed-in user, so the guest side
+     * never ships them (ADR 0001).
+     *
+     * @return array<string, string>
+     */
+    private function translations(Request $request): array
+    {
+        $locale = app()->getLocale();
+        $files = [lang_path($locale.'.json')];
+
+        if ($request->user()) {
+            $files[] = lang_path('dashboard/'.$locale.'.json');
+        }
+
+        return array_merge(...array_map(
+            fn (string $file): array => is_file($file) ? (array) json_decode((string) file_get_contents($file), true) : [],
+            $files,
+        ));
     }
 }
