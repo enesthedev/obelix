@@ -11,6 +11,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Vite as BaseVite;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Analytics\Analytics;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAnalytics();
+
+        // Signed-in pages' strings live apart, so the guest side never ships them (ADR 0001).
+        Lang::addJsonPath(lang_path('dashboard'));
     }
 
     /**
