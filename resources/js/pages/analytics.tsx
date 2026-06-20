@@ -403,7 +403,7 @@ function Breakdown({
 }
 
 function ChartBox() {
-    return <SkeletonBox height={256} width="100%" />;
+    return <SkeletonBox height={192} width="100%" />;
 }
 
 function Failure({ status }: { status: Status }) {

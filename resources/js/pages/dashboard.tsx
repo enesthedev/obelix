@@ -124,7 +124,7 @@ function Figure({
 }
 
 function ChartBox() {
-    return <SkeletonBox height={160} width="100%" />;
+    return <SkeletonBox height={112} width="100%" />;
 }
 
 Dashboard.layout = {
