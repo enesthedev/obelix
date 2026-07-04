@@ -304,7 +304,8 @@ export default function Analytics({ range, ...deferred }: Props) {
                             )}
                         </MotionPanel>
 
-                        <div className="grid gap-4 xl:grid-cols-2">
+                        {/* Masonry: each card is as tall as its rows, up to a cap where its table scrolls. */}
+                        <div className="gap-4 xl:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
                             {BREAKDOWNS.map(({ key, ...breakdown }) => (
                                 <Breakdown
                                     key={key}
@@ -346,6 +347,7 @@ function Breakdown({
 }) {
     return (
         <MotionPanel variants={rise} title={title} description={description}>
+            {/* Capped so a long breakdown scrolls inside its card instead of stretching the column. */}
             <Skeleton
                 data={rows}
                 sample={SAMPLE_ROWS}
@@ -357,9 +359,9 @@ function Breakdown({
                             Nothing in this range yet.
                         </p>
                     ) : (
-                        <div className="-mx-5 md:-mx-6">
+                        <div className="-mx-5 md:-mx-6 [&>[data-slot=table-container]]:max-h-[26rem] [&>[data-slot=table-container]]:overflow-y-auto">
                             <Table className="table-fixed">
-                                <TableHeader>
+                                <TableHeader className="sticky top-0 z-10 bg-card">
                                     <TableRow>
                                         <TableHead className="w-1/2 pl-5 md:pl-6">
                                             {title}
