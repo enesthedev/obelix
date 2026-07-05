@@ -3,9 +3,9 @@ import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { lazy, Suspense } from 'react';
 import { Skeleton, SkeletonBox } from 'skullet/react';
+import { CountUp } from '@/components/count-up';
 import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
-import { useCountUp } from '@/hooks/use-count-up';
 import { useDeferredBlocks } from '@/hooks/use-deferred-blocks';
 import { changeNote, integer } from '@/lib/analytics';
 import type { Block, Report } from '@/lib/analytics';
@@ -66,8 +66,8 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
                     page says why.
                 </p>
             ) : (
-                <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-                    <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
+                <div className="grid gap-6">
+                    <div className="grid grid-cols-2 gap-6 sm:max-w-xl">
                         <Figure
                             label="Users"
                             value={data?.totals.totalUsers}
@@ -104,14 +104,17 @@ function Figure({
     previous: number | undefined;
 }) {
     return (
-        <div className="grid gap-1">
+        <div className="grid min-w-0 gap-1">
             <span className="font-medium text-muted-foreground">{label}</span>
             <Skeleton data={value} sample={1234} label={`Loading ${label}`}>
                 {(loaded) => (
                     <>
-                        <Count value={loaded} />
+                        <CountUp value={loaded} format={integer} />
                         <span className="block truncate text-xs text-muted-foreground">
-                            {changeNote(loaded, previous ?? 0, 28)}
+                            {/* The skeleton measures a typical note, so the reveal keeps its size. */}
+                            {previous === undefined
+                                ? 'Up 10% compared to the previous 28 days'
+                                : changeNote(loaded, previous, 28)}
                         </span>
                     </>
                 )}
@@ -120,18 +123,8 @@ function Figure({
     );
 }
 
-function Count({ value }: { value: number }) {
-    const shown = useCountUp(value);
-
-    return (
-        <span className="block text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
-            {integer(shown)}
-        </span>
-    );
-}
-
 function ChartBox() {
-    return <SkeletonBox height={128} width="100%" />;
+    return <SkeletonBox height={160} width="100%" />;
 }
 
 Dashboard.layout = {

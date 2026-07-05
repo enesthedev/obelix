@@ -67,5 +67,5 @@ export function changeNote(current: number, previous: number, days: number) {
 
     const change = Math.round(((current - previous) / previous) * 100);
 
-    return `${change >= 0 ? 'Up' : 'Down'} ${Math.abs(change)}% compared to the previous ${days} days`;
+    return `${change >= 0 ? 'Up' : 'Down'} ${integer(Math.abs(change))}% compared to the previous ${days} days`;
 }

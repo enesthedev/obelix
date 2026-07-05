@@ -42,7 +42,7 @@ export default function AnalyticsChart({
     return (
         <ChartContainer
             config={config}
-            className={cn('aspect-auto w-full', compact ? 'h-32' : 'h-64')}
+            className={cn('aspect-auto w-full', compact ? 'h-40' : 'h-64')}
         >
             <AreaChart
                 accessibilityLayer

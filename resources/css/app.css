@@ -113,9 +113,10 @@
     --sidebar-accent-foreground: #0f1115;
     --sidebar-border: #f0f1f3;
     --sidebar-ring: var(--brand);
-    /* skullet skeletons: a muted bar with one slow shimmer, still under reduced motion. */
-    --skullet-base: var(--muted);
-    --skullet-highlight: rgb(255 255 255 / 0.7);
+    /* skullet skeletons on light surfaces: a translucent ink bar with a white sweep across the page (skullet's light
+       theme values, the sweep stronger so it reads on white cards); still under reduced motion. */
+    --skullet-base: rgb(15 17 21 / 0.07);
+    --skullet-highlight: rgb(255 255 255 / 0.85);
     --skullet-animation: shimmer;
     --skullet-speed: slow;
     --skullet-radius: 0.375rem;

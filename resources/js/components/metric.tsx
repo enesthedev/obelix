@@ -3,7 +3,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Skeleton } from 'skullet/react';
-import { useCountUp } from '@/hooks/use-count-up';
+import { CountUp } from '@/components/count-up';
 import { integer } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
@@ -58,7 +58,7 @@ export function Metric({
                     >
                         {(loaded) => (
                             <>
-                                <Figure value={loaded} format={format} />
+                                <CountUp value={loaded} format={format} />
                                 {noteLine}
                             </>
                         )}
@@ -87,21 +87,5 @@ export function Metric({
         >
             {body}
         </Link>
-    );
-}
-
-function Figure({
-    value,
-    format,
-}: {
-    value: number;
-    format: (value: number) => string;
-}) {
-    const shown = useCountUp(value);
-
-    return (
-        <span className="block text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
-            {format(shown)}
-        </span>
     );
 }
