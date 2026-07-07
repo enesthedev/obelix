@@ -1,6 +1,7 @@
 import { Form, Head, Link } from '@inertiajs/react';
-import IntegrationsController from '@/actions/App/Http/Controllers/Settings/IntegrationsController';
+import IntegrationsController from '@/actions/App/Http/Controllers/IntegrationsController';
 import Heading from '@/components/heading';
+import { PageHeader } from '@/components/page-header';
 import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,10 +24,12 @@ export default function Integrations({ analytics }: Props) {
     return (
         <>
             <Head title="Integrations" />
+            <PageHeader
+                title="Integrations"
+                description="Connect the services your app reads from"
+            />
 
-            <h1 className="sr-only">Integrations</h1>
-
-            <div className="space-y-6">
+            <div className="max-w-xl space-y-6 px-4 py-8 md:px-8">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
                         variant="small"

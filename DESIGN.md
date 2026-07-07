@@ -53,7 +53,7 @@ A typical data page (the starter dashboard ships empty):
 │              │ │ ~~~~~~~~ chart of the selected metric ~ │ │
 │              │ └─────────────────────────────────────────┘ │
 │              │ ┌ recent customers ─────────┐ ┌ plans ────┐ │
-│ ⚙ Settings   │ └───────────────────────────┘ └───────────┘ │
+│              │ └───────────────────────────┘ └───────────┘ │
 │ ◯ Name       │                                             │
 │   email      │                                             │
 └──────────────┴─────────────────────────────────────────────┘
@@ -61,7 +61,7 @@ A typical data page (the starter dashboard ships empty):
 ```
 
 - App pages are full width. Forms and reading content inside them may be narrow (`max-w-xl`).
-- Sidebar: app name, search, navigation groups from `resources/js/navigation.ts`, settings and the account menu at the bottom.
+- Sidebar: app name, search, navigation groups from `resources/js/navigation.ts`, and the account menu at the bottom; Settings opens from that menu.
 
 ## Components
 

@@ -413,7 +413,7 @@ function Failure({ status }: { status: Status }) {
               ]
             : [
                   'Google Analytics is unavailable',
-                  'The reports could not be read. Check that the service account still has Viewer access on the property and that the key in Settings → Integrations is current.',
+                  'The reports could not be read. Check that the service account still has Viewer access on the property and that the key on the Integrations page is current.',
               ];
 
     return (

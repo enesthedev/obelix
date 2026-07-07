@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Http\Controllers\Settings;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\IntegrationsUpdateRequest;
+use App\Http\Requests\IntegrationsUpdateRequest;
 use App\Settings\AnalyticsSettings;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -16,7 +15,7 @@ class IntegrationsController extends Controller
      */
     public function edit(AnalyticsSettings $analytics): Response
     {
-        return Inertia::render('settings/integrations', [
+        return Inertia::render('integrations', [
             'analytics' => [
                 'propertyId' => $analytics->property_id,
                 'clientEmail' => $analytics->client_email,

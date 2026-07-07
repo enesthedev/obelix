@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Point spatie/laravel-analytics at the connection saved in Settings → Integrations. Bound here, after the
+     * Point spatie/laravel-analytics at the connection saved on the Integrations page. Bound here, after the
      * package's own bindings, and resolved only when a report runs.
      */
     protected function configureAnalytics(): void

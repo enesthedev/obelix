@@ -19,7 +19,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { settingsEntry, useNavigation } from '@/navigation';
+import { useNavigation } from '@/navigation';
 import { dashboard } from '@/routes';
 
 export function AppSidebar() {
@@ -65,7 +65,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="gap-2 pb-3">
-                <NavMain items={[settingsEntry]} />
                 <NavUser />
             </SidebarFooter>
             <SidebarRail />

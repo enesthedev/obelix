@@ -3,6 +3,7 @@
 use App\Enums\Permission;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\IntegrationsController;
 use App\Http\Controllers\PrivateAssetController;
 use App\Support\Vite;
 use Illuminate\Support\Facades\Route;
@@ -15,6 +16,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('analytics', AnalyticsController::class)
         ->middleware('can:'.Permission::ViewAnalytics->value)
         ->name('analytics');
+
+    Route::middleware('can:'.Permission::ManageIntegrations->value)->group(function () {
+        Route::get('integrations', [IntegrationsController::class, 'edit'])->name('integrations.edit');
+        Route::put('integrations', [IntegrationsController::class, 'update'])->name('integrations.update');
+        Route::delete('integrations', [IntegrationsController::class, 'destroy'])->name('integrations.destroy');
+    });
 });
 
 Route::get(Vite::PRIVATE_BUILD.'/{path}', PrivateAssetController::class)

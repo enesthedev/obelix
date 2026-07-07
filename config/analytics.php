@@ -1,7 +1,7 @@
 <?php
 
 /*
- * spatie/laravel-analytics. The property and the service account come from Settings → Integrations
+ * spatie/laravel-analytics. The property and the service account come from the Integrations page
  * (App\Settings\AnalyticsSettings, bound in AppServiceProvider), not from here or from .env.
  */
 return [

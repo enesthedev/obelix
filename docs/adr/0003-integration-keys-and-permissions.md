@@ -8,7 +8,7 @@ Third-party keys (Google Analytics first) used to live in `.env`, so changing on
 
 ## Decision
 
-- An integration's keys live in a settings class (`app/Settings`, spatie/laravel-settings) and are edited in Settings → Integrations. Secrets are marked `#[ShouldBeEncrypted]`, so they are encrypted with `APP_KEY`.
+- An integration's keys live in a settings class (`app/Settings`, spatie/laravel-settings) and are edited on the Integrations page. Secrets are marked `#[ShouldBeEncrypted]`, so they are encrypted with `APP_KEY`.
 - A secret never reaches the browser: pages get only whether one is saved. Logs get Google-style status and message, never a request.
 - Access is checked by permission (`app/Enums/Permission.php`), never by role name: routes use `can:<permission>`, code uses `$user->can(Permission::X)`, the frontend reads `auth.permissions`. Roles (`app/Enums/Role.php`) only group permissions. A migration creates both; `admin` has every permission, `user` none. The first account to register becomes the admin.
 - A page that needs an integration exists only once it is connected: 404 otherwise, and its nav item carries `feature` so it is hidden.
@@ -21,4 +21,4 @@ Third-party keys (Google Analytics first) used to live in `.env`, so changing on
 
 ## Enforcement
 
-`tests/Feature/Settings/IntegrationsTest.php` checks that the key is stored encrypted, never sent to the page, and that users without the permission get 403. `tests/Feature/AnalyticsTest.php` checks the permission and the 404 before connecting.
+`tests/Feature/IntegrationsTest.php` checks that the key is stored encrypted, never sent to the page, and that users without the permission get 403. `tests/Feature/AnalyticsTest.php` checks the permission and the 404 before connecting.

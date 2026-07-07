@@ -3,7 +3,6 @@ import {
     BarChart3,
     Blocks,
     LayoutGrid,
-    Settings,
     ShieldCheck,
     UserRound,
 } from 'lucide-react';
@@ -28,6 +27,12 @@ export const mainNavigation: { label?: string; items: NavItem[] }[] = [
                 permission: 'view-analytics',
                 feature: 'analytics',
             },
+            {
+                title: 'Integrations',
+                href: editIntegrations(),
+                icon: Blocks,
+                permission: 'manage-integrations',
+            },
         ],
     },
 ];
@@ -35,19 +40,7 @@ export const mainNavigation: { label?: string; items: NavItem[] }[] = [
 export const settingsNavigation: NavItem[] = [
     { title: 'Profile', href: editProfile(), icon: UserRound },
     { title: 'Security', href: editSecurity(), icon: ShieldCheck },
-    {
-        title: 'Integrations',
-        href: editIntegrations(),
-        icon: Blocks,
-        permission: 'manage-integrations',
-    },
 ];
-
-export const settingsEntry: NavItem = {
-    title: 'Settings',
-    href: editProfile(),
-    icon: Settings,
-};
 
 /** The navigation the current user may see: items behind a missing permission or an unconnected integration are left out. */
 export function useNavigation() {

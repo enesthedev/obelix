@@ -50,7 +50,7 @@ test('a blank key keeps the saved one and the key never reaches the page', funct
 
     $this->actingAs($admin)->get(route('integrations.edit'))
         ->assertInertia(fn (Assert $page) => $page
-            ->component('settings/integrations')
+            ->component('integrations')
             ->where('analytics.hasPrivateKey', true)
             ->missing('analytics.privateKey'))
         ->assertDontSee('abc123');

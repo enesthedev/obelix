@@ -6,7 +6,7 @@ use Spatie\LaravelSettings\Attributes\ShouldBeEncrypted;
 use Spatie\LaravelSettings\Settings;
 
 /**
- * The Google Analytics 4 connection, set in Settings → Integrations. The private key is encrypted with APP_KEY and
+ * The Google Analytics 4 connection, set on the Integrations page. The private key is encrypted with APP_KEY and
  * never leaves the server.
  */
 class AnalyticsSettings extends Settings
