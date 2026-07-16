@@ -54,8 +54,8 @@ A typical data page (the starter dashboard ships empty):
 │              │ └─────────────────────────────────────────┘ │
 │              │ ┌ recent customers ─────────┐ ┌ plans ────┐ │
 │ ⚙ Settings   │ └───────────────────────────┘ └───────────┘ │
-│ ◯ Name       │ ┌ help card ───────────┐ ┌ help card ──────┐ │
-│   email      │ └──────────────────────┘ └─────────────────┘ │
+│ ◯ Name       │                                             │
+│   email      │                                             │
 └──────────────┴─────────────────────────────────────────────┘
  sidebar 256px, collapses to icons with the button next to the logo, cmd+B or the edge rail; a sheet on mobile
 ```
@@ -73,7 +73,6 @@ A typical data page (the starter dashboard ships empty):
 - **Table:** muted header, hairline rows, row hover `bg-accent/50`, status as an outline pill.
 - **Metric** (`components/metric.tsx`): icon tile, label, a large counted value and a trend sentence; links when it opens a page.
 - **Skeletons:** `skullet` (`Skeleton` with a sample in the final shape, `SkeletonBox` for charts), tokens `--skullet-*` in `app.css`. Every deferred block loads this way, never as a spinner.
-- **Help card:** cobalt icon tile, title and one-line description, whole card is the link.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.
 
 ## Motion

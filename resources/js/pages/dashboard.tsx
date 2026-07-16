@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { ArrowUpRight, BookOpen, Rocket } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { lazy, Suspense } from 'react';
 import { Skeleton, SkeletonBox } from 'skullet/react';
@@ -34,18 +34,6 @@ export default function Dashboard({ analytics }: Props) {
                 className="grid gap-4 px-4 py-6 md:grid-cols-2 md:px-8"
             >
                 {analytics !== null && <VisitorsCard block={analytics} />}
-                <HelpCard
-                    icon={BookOpen}
-                    title="Make the theme yours"
-                    description="Colors, type and spacing live in DESIGN.md and resources/css/app.css."
-                    href="https://github.com/enesthedev/obelix/blob/main/DESIGN.md"
-                />
-                <HelpCard
-                    icon={Rocket}
-                    title="Ship your first feature"
-                    description="Build it with your agent, run composer ci:check, then ask it to ship."
-                    href="https://github.com/enesthedev/obelix#working-with-agents"
-                />
             </motion.div>
         </>
     );
@@ -78,7 +66,7 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
                     page says why.
                 </p>
             ) : (
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,14rem)_1fr]">
+                <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
                     <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
                         <Figure
                             label="Users"
@@ -91,13 +79,15 @@ function VisitorsCard({ block }: { block: Block<Report> | undefined }) {
                             previous={data?.previousTotals.sessions}
                         />
                     </div>
-                    {data ? (
-                        <Suspense fallback={<ChartBox />}>
-                            <Chart trend={data.trend} compact />
-                        </Suspense>
-                    ) : (
-                        <ChartBox />
-                    )}
+                    <div className="min-w-0">
+                        {data ? (
+                            <Suspense fallback={<ChartBox />}>
+                                <Chart trend={data.trend} compact />
+                            </Suspense>
+                        ) : (
+                            <ChartBox />
+                        )}
+                    </div>
                 </div>
             )}
         </MotionPanel>
@@ -142,36 +132,6 @@ function Count({ value }: { value: number }) {
 
 function ChartBox() {
     return <SkeletonBox height={128} width="100%" />;
-}
-
-function HelpCard({
-    icon: Icon,
-    title,
-    description,
-    href,
-}: {
-    icon: typeof BookOpen;
-    title: string;
-    description: string;
-    href: string;
-}) {
-    return (
-        <motion.a
-            variants={rise}
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="group flex items-center gap-5 rounded-xl border bg-card p-5 transition-[box-shadow,background-color] duration-150 hover:bg-accent/40 hover:shadow-xs md:p-6"
-        >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand transition-transform duration-150 group-hover:scale-105">
-                <Icon className="size-5" />
-            </span>
-            <span className="flex flex-col gap-0.5">
-                <span className="text-base font-semibold">{title}</span>
-                <span className="text-muted-foreground">{description}</span>
-            </span>
-        </motion.a>
-    );
 }
 
 Dashboard.layout = {
