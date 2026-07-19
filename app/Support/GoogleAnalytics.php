@@ -28,8 +28,8 @@ final class GoogleAnalytics
 
     public const int REALTIME_TTL = 60;
 
-    /** One GA call's limit; a report is a dozen calls in a row. */
-    public const int CALL_TIMEOUT_MS = 4000;
+    /** One GA call's limit. A cold property's first report can take several seconds, so 4 s was too tight. */
+    public const int CALL_TIMEOUT_MS = 10000;
 
     /** The range presets in days, today included. */
     public const array PRESETS = ['7d' => 7, '28d' => 28, '90d' => 90];

@@ -30,9 +30,12 @@ export function Metric({
     className?: string;
     children?: ReactNode;
 }) {
-    const noteLine = note && (
+    // While loading, the skeleton measures a typical note, so the card keeps its height on reveal.
+    const shownNote =
+        value === undefined ? 'Up 10% compared to the previous 28 days' : note;
+    const noteLine = shownNote && (
         <span className="block truncate text-xs text-muted-foreground">
-            {note}
+            {shownNote}
         </span>
     );
     const body = (
