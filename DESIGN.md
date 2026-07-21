@@ -71,6 +71,8 @@ A typical data page (the starter dashboard ships empty):
 - **Card** (`components/panel.tsx`, `Panel`): title, description and an optional action in the header.
 - **Metrics card:** tabs of label, value and trend sentence; the selected tab gets a cobalt dot and underline and drives one large area chart (`components/ui/chart.tsx`, with `recharts`).
 - **Table:** muted header, hairline rows, row hover `bg-accent/50`, status as an outline pill.
+- **Metric** (`components/metric.tsx`): icon tile, label, a large counted value and a trend sentence; links when it opens a page.
+- **Skeletons:** `skullet` (`Skeleton` with a sample in the final shape, `SkeletonBox` for charts), tokens `--skullet-*` in `app.css`. Every deferred block loads this way, never as a spinner.
 - **Help card:** cobalt icon tile, title and one-line description, whole card is the link.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.
 
