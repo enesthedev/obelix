@@ -86,3 +86,18 @@ test('a quota error is reported as such and never cached', function () {
     expect(GoogleAnalytics::report($from, $to)['status'])->toBe('quota')
         ->and(GoogleAnalytics::report($from, $to)['status'])->toBe('quota');
 });
+
+test('the dashboard defers the visitors card only when it can be shown', function () {
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('analytics', null));
+
+    connectAnalytics();
+
+    $this->actingAs($admin)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->missing('analytics'));
+
+    $this->actingAs(User::factory()->create())->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('analytics', null));
+});
