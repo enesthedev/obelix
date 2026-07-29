@@ -13,4 +13,6 @@ export type NavItem = {
     isActive?: boolean;
     /** Shown only to users with this permission (app/Enums/Permission.php). */
     permission?: string;
+    /** Shown only once this integration is connected. */
+    feature?: 'analytics';
 };

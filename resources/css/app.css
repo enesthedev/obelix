@@ -113,6 +113,12 @@
     --sidebar-accent-foreground: #0f1115;
     --sidebar-border: #f0f1f3;
     --sidebar-ring: var(--brand);
+    /* skullet skeletons: a muted bar with one slow shimmer, still under reduced motion. */
+    --skullet-base: var(--muted);
+    --skullet-highlight: rgb(255 255 255 / 0.7);
+    --skullet-animation: shimmer;
+    --skullet-speed: slow;
+    --skullet-radius: 0.375rem;
 }
 
 @layer base {

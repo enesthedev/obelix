@@ -1,12 +1,13 @@
 import { usePage } from '@inertiajs/react';
 import {
+    BarChart3,
     Blocks,
     LayoutGrid,
     Settings,
     ShieldCheck,
     UserRound,
 } from 'lucide-react';
-import { dashboard } from '@/routes';
+import { analytics, dashboard } from '@/routes';
 import { edit as editIntegrations } from '@/routes/integrations';
 import { edit as editProfile } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
@@ -18,7 +19,16 @@ import type { NavItem } from '@/types';
  */
 export const mainNavigation: { label?: string; items: NavItem[] }[] = [
     {
-        items: [{ title: 'Dashboard', href: dashboard(), icon: LayoutGrid }],
+        items: [
+            { title: 'Dashboard', href: dashboard(), icon: LayoutGrid },
+            {
+                title: 'Analytics',
+                href: analytics(),
+                icon: BarChart3,
+                permission: 'view-analytics',
+                feature: 'analytics',
+            },
+        ],
     },
 ];
 
@@ -39,11 +49,12 @@ export const settingsEntry: NavItem = {
     icon: Settings,
 };
 
-/** The navigation the current user may see: items behind a permission they lack are left out. */
+/** The navigation the current user may see: items behind a missing permission or an unconnected integration are left out. */
 export function useNavigation() {
-    const { permissions } = usePage().props.auth;
+    const { auth, features } = usePage().props;
     const allowed = (item: NavItem) =>
-        !item.permission || permissions.includes(item.permission);
+        (!item.permission || auth.permissions.includes(item.permission)) &&
+        (!item.feature || features[item.feature]);
 
     return {
         main: mainNavigation

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\GoogleAnalytics;
 use App\Support\Vite;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite as ViteFacade;
@@ -47,6 +48,10 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
                 'permissions' => $request->user()?->getAllPermissions()->pluck('name') ?? [],
+            ],
+            // Pages that exist only once an integration is connected; the nav hides the rest.
+            'features' => [
+                'analytics' => fn (): bool => (bool) $request->user() && GoogleAnalytics::configured(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
