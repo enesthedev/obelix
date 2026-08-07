@@ -55,7 +55,7 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code.
 │ ◯ Name       │ ┌ help card ───────────┐ ┌ help card ──────┐ │
 │   email      │ └──────────────────────┘ └─────────────────┘ │
 └──────────────┴─────────────────────────────────────────────┘
- sidebar 256px, collapses to icons (cmd+B, edge rail); a sheet on mobile
+ sidebar 256px, collapses to icons with the button next to the logo, cmd+B or the edge rail; a sheet on mobile
 ```
 
 - App pages are full width. Forms and reading content inside them may be narrow (`max-w-xl`).
