@@ -19,13 +19,12 @@ import { dashboard } from '@/routes';
 export function AppSidebar() {
     return (
         <Sidebar collapsible="icon">
-            <SidebarHeader className="gap-4 px-3 pt-4">
+            <SidebarHeader className="gap-4 px-2 pt-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
-                            size="lg"
                             asChild
-                            className="hover:bg-transparent active:bg-transparent"
+                            className="h-9 gap-2.5 px-0 group-data-[collapsible=icon]:p-1! hover:bg-transparent active:bg-transparent"
                         >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
