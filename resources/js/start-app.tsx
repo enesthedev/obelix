@@ -7,7 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 
 type Layout = ComponentType<any> | ComponentType<any>[] | null;
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Obelix';
 
 /**
  * Boots Inertia with the pages one bundle is allowed to contain.
