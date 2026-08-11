@@ -65,6 +65,7 @@ These rules win over the generic guidelines below when they conflict.
 ## Dependencies
 
 - Use npm. Don't introduce another lockfile.
+- Add UI primitives with `npx shadcn@latest add <name>` (configured in `components.json`; `packageManager` makes it install with npm). Then restyle through tokens, not by editing the file.
 - Before hand-writing an integration look for a maintained package, and ask before adding it.
 
 === foundation rules ===
