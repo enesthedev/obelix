@@ -36,7 +36,7 @@ composer dev
 
 | To                         | Do                                                                   |
 | -------------------------- | -------------------------------------------------------------------- |
-| Change a rule              | Edit `.ai/guidelines`, then run `php artisan boost:update`           |
+| Change a rule              | Edit `.ai/guidelines`, then run `composer agents`                    |
 | Add a skill                | Create `.ai/skills/<name>/SKILL.md`, then run the same command       |
 | Finish a piece of work     | Ask your agent to `ship`: checks, commits and a PR text, no push     |
 | Work on tasks side by side | `bin/worktree create <branch>`, later `bin/worktree remove <branch>` |

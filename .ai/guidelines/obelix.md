@@ -24,7 +24,7 @@ These rules win over the generic guidelines below when they conflict.
 
 ## Agent files
 
-- `AGENTS.md` is generated. Edit `.ai/guidelines`, then run `php artisan boost:update` and commit both.
+- `AGENTS.md` is generated. Edit `.ai/guidelines`, then run `composer agents` (it ignores a local Herd URL so the output matches CI) and commit both.
 - Project skills live in `.ai/skills`. The copies in agent directories are generated.
 
 ## Language
