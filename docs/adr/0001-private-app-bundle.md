@@ -21,6 +21,7 @@ Inertia ships every React page as JavaScript. With one Vite build, the dashboard
 - Never import the app shell, `layouts/app*`, `layouts/settings` or a signed-in page from `app.tsx` or from anything it imports. Shared UI primitives are fine.
 - Private assets pass through PHP. That is fine at boilerplate scale; put a web-server internal redirect (X-Accel-Redirect / X-Sendfile) in front when traffic needs it.
 - `composer dev` uses one Vite dev server for every page; the split applies to builds.
+- The public CSS is built from every source file, so utility class names (not components or logic) from signed-in pages appear in it.
 - SSR is off. If it is turned on it may only render public pages.
 
 ## Enforcement
