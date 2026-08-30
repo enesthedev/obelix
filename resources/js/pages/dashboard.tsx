@@ -1,55 +1,117 @@
 import { Head } from '@inertiajs/react';
+import { BookOpen, Rocket } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
-import {
-    Area,
-    AreaChart,
-    CartesianGrid,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from 'recharts';
-import type { TooltipContentProps } from 'recharts';
-import type {
-    NameType,
-    ValueType,
-} from 'recharts/types/component/DefaultTooltipContent';
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import { AvatarGroup } from '@/components/avatar-group';
 import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
-import { Stat } from '@/components/stat';
 import { Badge } from '@/components/ui/badge';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import {
+    ChartContainer,
+    ChartTooltip,
+    ChartTooltipContent,
+} from '@/components/ui/chart';
+import type { ChartConfig } from '@/components/ui/chart';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useCountUp } from '@/hooks/use-count-up';
-import { ease, rise, slide, stagger } from '@/lib/motion';
+import { rise, slide, stagger } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 
-// Sample data so the theme has something to show. Replace it with props from
-// a controller when you build the real dashboard.
+// Sample data so the starter kit has something to show. Replace it with props
+// from a controller when you build the real dashboard.
 const today = new Date();
-const revenue = Array.from({ length: 180 }, (_, i) => {
-    const date = new Date(today);
-    date.setDate(today.getDate() - (179 - i));
+const series = (base: number, growth: number, wave: number) =>
+    Array.from({ length: 180 }, (_, i) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() - (179 - i));
 
-    return {
-        date: date.toISOString().slice(0, 10),
-        value: Math.round(
-            2400 + i * 9 + Math.sin(i / 4) * 380 + Math.cos(i / 9) * 260,
-        ),
-    };
+        return {
+            date: date.toISOString().slice(0, 10),
+            value: Math.max(
+                0,
+                Math.round(
+                    base +
+                        i * growth +
+                        Math.sin(i / 4) * wave +
+                        Math.cos(i / 11) * wave * 0.6,
+                ),
+            ),
+        };
+    });
+
+const money = new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
 });
+const count = new Intl.NumberFormat('en-US');
+const shortDate = new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+});
+const formatDate = (value: string) => shortDate.format(new Date(value));
 
-const ranges = { '7d': 7, '30d': 30, '90d': 90 } as const;
+const metrics = [
+    {
+        key: 'revenue',
+        label: 'Revenue',
+        data: series(2400, 9, 380),
+        total: 'sum',
+        format: (value: number) => money.format(value),
+    },
+    {
+        key: 'subscribers',
+        label: 'Subscribers',
+        data: series(1650, 2.2, 40),
+        total: 'last',
+        format: (value: number) => count.format(Math.round(value)),
+    },
+    {
+        key: 'active',
+        label: 'Active users',
+        data: series(820, 1.4, 120),
+        total: 'average',
+        format: (value: number) => count.format(Math.round(value)),
+    },
+] as const;
+
+type MetricKey = (typeof metrics)[number]['key'];
+
+const ranges = {
+    '7': 'Last 7 days',
+    '30': 'Last 30 days',
+    '90': 'Last 90 days',
+};
 type Range = keyof typeof ranges;
+
+function summarize(metric: (typeof metrics)[number], days: number) {
+    const values = metric.data.map((point) => point.value);
+    const reduce = (slice: number[]) =>
+        metric.total === 'sum'
+            ? slice.reduce((sum, value) => sum + value, 0)
+            : metric.total === 'last'
+              ? slice[slice.length - 1]
+              : slice.reduce((sum, value) => sum + value, 0) / slice.length;
+    const current = reduce(values.slice(-days));
+    const previous = reduce(values.slice(-days * 2, -days));
+
+    return { current, change: ((current - previous) / previous) * 100 };
+}
 
 const plans = [
     {
         name: 'Starter',
         customers: 1284,
-        delta: 4.2,
-        team: [
+        change: 4.2,
+        people: [
             'Ada Lovelace',
             'Alan Turing',
             'Grace Hopper',
@@ -60,8 +122,8 @@ const plans = [
     {
         name: 'Team',
         customers: 612,
-        delta: 9.8,
-        team: [
+        change: 9.8,
+        people: [
             'Ken Thompson',
             'Barbara Liskov',
             'Dennis Ritchie',
@@ -71,8 +133,8 @@ const plans = [
     {
         name: 'Business',
         customers: 148,
-        delta: -1.6,
-        team: ['Edsger Dijkstra', 'Radia Perlman'],
+        change: -1.6,
+        people: ['Edsger Dijkstra', 'Radia Perlman'],
     },
 ];
 
@@ -117,317 +179,240 @@ const customers = [
     },
 ];
 
-const money = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0,
-});
-const shortDate = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-});
-const formatDate = (value: string) => shortDate.format(new Date(value));
-
-const MotionPanel = motion.create(Panel);
-
-export default function Dashboard() {
-    return (
-        <>
-            <Head title="Dashboard" />
-            <PageHeader title="Dashboard" />
-            <motion.div
-                variants={stagger}
-                initial="initial"
-                animate="animate"
-                className="grid flex-1 auto-rows-min gap-3 px-4 py-6 md:px-8 lg:grid-cols-12"
-            >
-                <RevenuePanel />
-                <SubscriptionsPanel />
-                <NextStepsPanel />
-                <PlansPanel />
-                <CustomersPanel />
-            </motion.div>
-        </>
-    );
-}
-
-function RevenuePanel() {
-    const [range, setRange] = useState<Range>('30d');
-    const days = ranges[range];
-    const current = revenue.slice(-days);
-    const previous = revenue.slice(-days * 2, -days);
-    const total = current.reduce((sum, day) => sum + day.value, 0);
-    const before = previous.reduce((sum, day) => sum + day.value, 0);
-    const shown = useCountUp(total);
-
-    return (
-        <MotionPanel
-            variants={rise}
-            title="Revenue"
-            description="Paid invoices, before refunds"
-            className="lg:col-span-5"
-            action={
-                <ToggleGroup
-                    type="single"
-                    value={range}
-                    onValueChange={(value) => value && setRange(value as Range)}
-                    className="rounded-full bg-muted p-1"
-                >
-                    {Object.keys(ranges).map((key) => (
-                        <ToggleGroupItem
-                            key={key}
-                            value={key}
-                            className="relative h-7 rounded-full! px-3 text-xs text-muted-foreground transition-colors duration-150 data-[state=on]:bg-transparent data-[state=on]:text-foreground"
-                        >
-                            {range === key && (
-                                <motion.span
-                                    layoutId="revenue-range"
-                                    transition={slide}
-                                    className="absolute inset-0 rounded-full bg-surface shadow-xs"
-                                />
-                            )}
-                            <span className="relative">{key}</span>
-                        </ToggleGroupItem>
-                    ))}
-                </ToggleGroup>
-            }
-        >
-            <div className="flex items-end justify-between gap-4">
-                <p className="text-4xl font-semibold tracking-tight tabular-nums">
-                    {money.format(shown)}
-                </p>
-                <Stat
-                    label="vs previous period"
-                    value=""
-                    delta={((total - before) / before) * 100}
-                    className="items-end text-right [&>span:nth-child(2)]:hidden"
-                />
-            </div>
-            <div className="-mx-2 h-48">
-                <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={current} margin={{ left: 0, right: 8 }}>
-                        <defs>
-                            <linearGradient
-                                id="revenue-fill"
-                                x1="0"
-                                y1="0"
-                                x2="0"
-                                y2="1"
-                            >
-                                <stop
-                                    offset="0%"
-                                    stopColor="var(--brand)"
-                                    stopOpacity={0.22}
-                                />
-                                <stop
-                                    offset="100%"
-                                    stopColor="var(--brand)"
-                                    stopOpacity={0}
-                                />
-                            </linearGradient>
-                        </defs>
-                        <CartesianGrid
-                            vertical={false}
-                            stroke="var(--border)"
-                        />
-                        <XAxis
-                            dataKey="date"
-                            tickFormatter={formatDate}
-                            tickLine={false}
-                            axisLine={false}
-                            minTickGap={32}
-                            tick={{
-                                fill: 'var(--muted-foreground)',
-                                fontSize: 12,
-                            }}
-                        />
-                        <YAxis
-                            hide
-                            domain={['dataMin - 400', 'dataMax + 200']}
-                        />
-                        <Tooltip
-                            content={RevenueTooltip}
-                            cursor={{ stroke: 'var(--border)' }}
-                        />
-                        <Area
-                            type="monotone"
-                            dataKey="value"
-                            stroke="var(--brand)"
-                            strokeWidth={2}
-                            fill="url(#revenue-fill)"
-                            activeDot={{
-                                r: 4,
-                                strokeWidth: 2,
-                                stroke: 'var(--surface)',
-                            }}
-                            animationDuration={700}
-                            animationEasing="ease-out"
-                        />
-                    </AreaChart>
-                </ResponsiveContainer>
-            </div>
-        </MotionPanel>
-    );
-}
-
-function RevenueTooltip({
-    active,
-    payload,
-}: TooltipContentProps<ValueType, NameType>) {
-    const point = payload?.[0]?.payload as (typeof revenue)[number] | undefined;
-
-    if (!active || !point) {
-        return null;
-    }
-
-    return (
-        <div className="rounded-xl border bg-popover px-3 py-2 text-xs shadow-md">
-            <p className="text-muted-foreground">{formatDate(point.date)}</p>
-            <p className="mt-0.5 text-sm font-semibold tabular-nums">
-                {money.format(point.value)}
-            </p>
-        </div>
-    );
-}
-
-function SubscriptionsPanel() {
-    const active = 2044;
-    const goal = 2500;
-    const shown = useCountUp(active);
-
-    return (
-        <MotionPanel
-            variants={rise}
-            title="Subscriptions"
-            description="Customers on a paid plan"
-            className="lg:col-span-4"
-        >
-            <p className="text-4xl font-semibold tracking-tight tabular-nums">
-                {Math.round(shown).toLocaleString('en-US')}
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-                {[
-                    { label: 'MRR', value: money.format(48210), delta: 6.4 },
-                    { label: 'New', value: '186', delta: 12.1 },
-                    { label: 'Churn', value: '1.9%', delta: -0.3 },
-                ].map((stat) => (
-                    <Stat
-                        key={stat.label}
-                        {...stat}
-                        className="rounded-xl bg-muted p-3 [&>span:nth-child(2)]:text-base"
-                    />
-                ))}
-            </div>
-            <div className="mt-auto flex flex-col gap-2">
-                <div className="flex justify-between text-xs">
-                    <span className="text-muted-foreground">Quarter goal</span>
-                    <span className="font-medium tabular-nums">
-                        {active.toLocaleString('en-US')} /{' '}
-                        {goal.toLocaleString('en-US')}
-                    </span>
-                </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 0.9, ease, delay: 0.2 }}
-                        className="h-full origin-left rounded-full bg-brand"
-                        style={{ width: `${(active / goal) * 100}%` }}
-                    />
-                </div>
-            </div>
-        </MotionPanel>
-    );
-}
-
-function NextStepsPanel() {
-    const steps = [
-        {
-            title: 'Make the theme yours',
-            detail: 'Edit the tokens in DESIGN.md and resources/css/app.css.',
-        },
-        {
-            title: 'Replace this sample data',
-            detail: 'Pass real numbers to the dashboard from a controller.',
-        },
-        {
-            title: 'Ship with confidence',
-            detail: 'Run composer ci:check, then ask your agent to ship.',
-        },
-    ];
-
-    return (
-        <MotionPanel
-            variants={rise}
-            title="Next steps"
-            description="Turn Obelix into your product"
-            className="bg-primary text-primary-foreground lg:col-span-3 [&_header_p]:text-primary-foreground/60"
-        >
-            <ol className="flex flex-col gap-3">
-                {steps.map((step, index) => (
-                    <li key={step.title} className="flex gap-3">
-                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-foreground/10 text-xs font-semibold tabular-nums">
-                            {index + 1}
-                        </span>
-                        <div>
-                            <p className="font-medium">{step.title}</p>
-                            <p className="mt-0.5 text-xs text-primary-foreground/60">
-                                {step.detail}
-                            </p>
-                        </div>
-                    </li>
-                ))}
-            </ol>
-        </MotionPanel>
-    );
-}
-
-function PlansPanel() {
-    return (
-        <MotionPanel
-            variants={rise}
-            title="Plans"
-            description="Customers per plan"
-            className="lg:col-span-4"
-        >
-            <motion.ul variants={stagger} className="flex flex-col gap-2">
-                {plans.map((plan) => (
-                    <motion.li
-                        key={plan.name}
-                        variants={rise}
-                        className="flex items-center justify-between gap-3 rounded-xl bg-muted p-3 transition-colors duration-150 hover:bg-accent"
-                    >
-                        <div>
-                            <p className="font-medium">{plan.name}</p>
-                            <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                                {plan.customers.toLocaleString('en-US')}{' '}
-                                customers
-                                <span
-                                    className={cn(
-                                        'ml-1.5',
-                                        plan.delta >= 0
-                                            ? 'text-positive'
-                                            : 'text-destructive',
-                                    )}
-                                >
-                                    {plan.delta >= 0 ? '+' : '−'}
-                                    {Math.abs(plan.delta)}%
-                                </span>
-                            </p>
-                        </div>
-                        <AvatarGroup names={plan.team} />
-                    </motion.li>
-                ))}
-            </motion.ul>
-        </MotionPanel>
-    );
-}
-
 const statusStyles: Record<string, string> = {
     Active: 'border-border text-foreground',
     Trial: 'border-brand/30 bg-brand-soft text-brand',
     'Past due': 'border-destructive/30 text-destructive',
 };
+
+const MotionPanel = motion.create(Panel);
+
+export default function Dashboard() {
+    const [range, setRange] = useState<Range>('30');
+
+    return (
+        <>
+            <Head title="Dashboard" />
+            <PageHeader
+                title="Dashboard"
+                description="How your product is doing"
+                actions={
+                    <Select
+                        value={range}
+                        onValueChange={(value) => setRange(value as Range)}
+                    >
+                        <SelectTrigger className="h-9 w-40 rounded-full">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent align="end">
+                            {Object.entries(ranges).map(([value, label]) => (
+                                <SelectItem key={value} value={value}>
+                                    {label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                }
+            />
+            <motion.div
+                variants={stagger}
+                initial="initial"
+                animate="animate"
+                className="grid flex-1 auto-rows-min gap-4 px-4 py-6 md:px-8 lg:grid-cols-3"
+            >
+                <MetricsPanel
+                    days={Number(range)}
+                    rangeLabel={ranges[range].toLowerCase()}
+                />
+                <CustomersPanel />
+                <PlansPanel />
+                <motion.div
+                    variants={stagger}
+                    className="grid gap-4 md:grid-cols-2 lg:col-span-3"
+                >
+                    <HelpCard
+                        icon={BookOpen}
+                        title="Make the theme yours"
+                        description="Colors, type and spacing live in DESIGN.md and resources/css/app.css."
+                        href="https://github.com/enesthedev/obelix/blob/main/DESIGN.md"
+                    />
+                    <HelpCard
+                        icon={Rocket}
+                        title="Ship your first feature"
+                        description="Build it with your agent, run composer ci:check, then ask it to ship."
+                        href="https://github.com/enesthedev/obelix#working-with-agents"
+                    />
+                </motion.div>
+            </motion.div>
+        </>
+    );
+}
+
+function MetricsPanel({
+    days,
+    rangeLabel,
+}: {
+    days: number;
+    rangeLabel: string;
+}) {
+    const [selected, setSelected] = useState<MetricKey>('revenue');
+    const metric = metrics.find((item) => item.key === selected)!;
+    const config = {
+        value: { label: metric.label, color: 'var(--brand)' },
+    } satisfies ChartConfig;
+
+    return (
+        <MotionPanel variants={rise} className="gap-0 p-0 md:p-0 lg:col-span-3">
+            <div
+                className="grid border-b sm:grid-cols-3"
+                role="tablist"
+                aria-label="Metrics"
+            >
+                {metrics.map((item) => (
+                    <MetricTab
+                        key={item.key}
+                        metric={item}
+                        days={days}
+                        rangeLabel={rangeLabel}
+                        isSelected={item.key === selected}
+                        onSelect={() => setSelected(item.key)}
+                    />
+                ))}
+            </div>
+            <ChartContainer
+                config={config}
+                className="aspect-auto h-64 w-full px-2 pt-6 pb-2 md:h-72"
+            >
+                <AreaChart
+                    data={metric.data.slice(-days)}
+                    margin={{ left: 12, right: 12 }}
+                >
+                    <defs>
+                        <linearGradient
+                            id="metric-fill"
+                            x1="0"
+                            y1="0"
+                            x2="0"
+                            y2="1"
+                        >
+                            <stop
+                                offset="0%"
+                                stopColor="var(--color-value)"
+                                stopOpacity={0.18}
+                            />
+                            <stop
+                                offset="100%"
+                                stopColor="var(--color-value)"
+                                stopOpacity={0}
+                            />
+                        </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} />
+                    <XAxis
+                        dataKey="date"
+                        tickFormatter={formatDate}
+                        tickLine={false}
+                        axisLine={false}
+                        minTickGap={40}
+                        tickMargin={8}
+                    />
+                    <YAxis hide domain={['auto', 'auto']} />
+                    <ChartTooltip
+                        cursor={false}
+                        content={
+                            <ChartTooltipContent
+                                indicator="line"
+                                labelFormatter={(_, payload) =>
+                                    formatDate(
+                                        String(payload[0]?.payload?.date),
+                                    )
+                                }
+                                formatter={(value) => (
+                                    <span className="font-medium tabular-nums">
+                                        {metric.format(Number(value))}
+                                    </span>
+                                )}
+                            />
+                        }
+                    />
+                    <Area
+                        key={`${selected}-${days}`}
+                        type="monotone"
+                        dataKey="value"
+                        stroke="var(--color-value)"
+                        strokeWidth={2}
+                        fill="url(#metric-fill)"
+                        animationDuration={700}
+                        animationEasing="ease-out"
+                    />
+                </AreaChart>
+            </ChartContainer>
+        </MotionPanel>
+    );
+}
+
+function MetricTab({
+    metric,
+    days,
+    rangeLabel,
+    isSelected,
+    onSelect,
+}: {
+    metric: (typeof metrics)[number];
+    days: number;
+    rangeLabel: string;
+    isSelected: boolean;
+    onSelect: () => void;
+}) {
+    const { current, change } = summarize(metric, days);
+    const shown = useCountUp(current);
+
+    return (
+        <button
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={onSelect}
+            className="relative flex flex-col gap-1 border-b px-5 py-5 text-left transition-colors duration-150 last:border-b-0 hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none sm:border-r sm:border-b-0 sm:last:border-r-0 md:px-6"
+        >
+            <span
+                className={cn(
+                    'flex items-center gap-2 font-medium',
+                    isSelected ? 'text-foreground' : 'text-muted-foreground',
+                )}
+            >
+                <span
+                    className={cn(
+                        'size-2 rounded-full transition-colors duration-150',
+                        isSelected ? 'bg-brand' : 'bg-border',
+                    )}
+                />
+                {metric.label}
+            </span>
+            <span className="text-[28px] leading-tight font-semibold tracking-tight tabular-nums">
+                {metric.format(shown)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+                <span
+                    className={cn(
+                        'font-semibold',
+                        change >= 0 ? 'text-positive' : 'text-destructive',
+                    )}
+                >
+                    {change >= 0 ? 'Up' : 'Down'} {Math.abs(change).toFixed(1)}%
+                </span>{' '}
+                compared to the previous {rangeLabel.replace('last ', '')}
+            </span>
+            {isSelected && (
+                <motion.span
+                    layoutId="metric-selected"
+                    transition={slide}
+                    className="absolute inset-x-0 -bottom-px h-0.5 bg-brand"
+                />
+            )}
+        </button>
+    );
+}
 
 function CustomersPanel() {
     return (
@@ -435,26 +420,26 @@ function CustomersPanel() {
             variants={rise}
             title="Recent customers"
             description="Accounts created in the last 30 days"
-            className="lg:col-span-8"
+            className="lg:col-span-2"
         >
             {customers.length === 0 ? (
-                <p className="rounded-xl bg-muted p-6 text-center text-muted-foreground">
+                <p className="rounded-lg bg-muted p-6 text-center text-muted-foreground">
                     New customers show up here as soon as they sign up.
                 </p>
             ) : (
-                <div className="-mx-4 overflow-x-auto">
-                    <table className="w-full min-w-[640px] text-sm">
+                <div className="-mx-5 overflow-x-auto md:-mx-6">
+                    <table className="w-full min-w-[600px]">
                         <thead>
-                            <tr className="text-left text-xs text-muted-foreground">
-                                <th className="px-4 pb-2 font-medium">
+                            <tr className="border-b text-left text-xs text-muted-foreground">
+                                <th className="px-5 pb-2 font-medium md:px-6">
                                     Customer
                                 </th>
-                                <th className="px-4 pb-2 font-medium">Plan</th>
-                                <th className="px-4 pb-2 font-medium">
+                                <th className="px-3 pb-2 font-medium">Plan</th>
+                                <th className="px-3 pb-2 font-medium">
                                     Joined
                                 </th>
-                                <th className="px-4 pb-2 font-medium">Seats</th>
-                                <th className="px-4 pb-2 text-right font-medium">
+                                <th className="px-3 pb-2 font-medium">Seats</th>
+                                <th className="px-5 pb-2 text-right font-medium md:px-6">
                                     Status
                                 </th>
                             </tr>
@@ -464,9 +449,9 @@ function CustomersPanel() {
                                 <motion.tr
                                     key={customer.email}
                                     variants={rise}
-                                    className="border-t transition-colors duration-150 hover:bg-accent/60"
+                                    className="border-b transition-colors duration-150 last:border-b-0 hover:bg-accent/50"
                                 >
-                                    <td className="px-4 py-2.5">
+                                    <td className="px-5 py-3 md:px-6">
                                         <p className="font-medium">
                                             {customer.name}
                                         </p>
@@ -474,16 +459,16 @@ function CustomersPanel() {
                                             {customer.email}
                                         </p>
                                     </td>
-                                    <td className="px-4 py-2.5">
+                                    <td className="px-3 py-3">
                                         {customer.plan}
                                     </td>
-                                    <td className="px-4 py-2.5 text-muted-foreground tabular-nums">
+                                    <td className="px-3 py-3 text-muted-foreground tabular-nums">
                                         {formatDate(customer.joined)}
                                     </td>
-                                    <td className="px-4 py-2.5">
+                                    <td className="px-3 py-3">
                                         <AvatarGroup names={customer.seats} />
                                     </td>
-                                    <td className="px-4 py-2.5 text-right">
+                                    <td className="px-5 py-3 text-right md:px-6">
                                         <Badge
                                             variant="outline"
                                             className={cn(
@@ -501,6 +486,74 @@ function CustomersPanel() {
                 </div>
             )}
         </MotionPanel>
+    );
+}
+
+function PlansPanel() {
+    return (
+        <MotionPanel
+            variants={rise}
+            title="Top plans"
+            description="Customers per plan"
+        >
+            <motion.ul variants={stagger} className="-mx-2 flex flex-col">
+                {plans.map((plan) => (
+                    <motion.li
+                        key={plan.name}
+                        variants={rise}
+                        className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors duration-150 hover:bg-accent/60"
+                    >
+                        <div>
+                            <p className="font-medium">{plan.name}</p>
+                            <p className="text-xs text-muted-foreground tabular-nums">
+                                {count.format(plan.customers)} customers{' '}
+                                <span
+                                    className={
+                                        plan.change >= 0
+                                            ? 'text-positive'
+                                            : 'text-destructive'
+                                    }
+                                >
+                                    {plan.change >= 0 ? '+' : '−'}
+                                    {Math.abs(plan.change)}%
+                                </span>
+                            </p>
+                        </div>
+                        <AvatarGroup names={plan.people} />
+                    </motion.li>
+                ))}
+            </motion.ul>
+        </MotionPanel>
+    );
+}
+
+function HelpCard({
+    icon: Icon,
+    title,
+    description,
+    href,
+}: {
+    icon: typeof BookOpen;
+    title: string;
+    description: string;
+    href: string;
+}) {
+    return (
+        <motion.a
+            variants={rise}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="group flex items-center gap-5 rounded-xl border bg-card p-5 transition-[box-shadow,background-color] duration-150 hover:bg-accent/40 hover:shadow-xs md:p-6"
+        >
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand transition-transform duration-150 group-hover:scale-105">
+                <Icon className="size-5" />
+            </span>
+            <span className="flex flex-col gap-0.5">
+                <span className="text-base font-semibold">{title}</span>
+                <span className="text-muted-foreground">{description}</span>
+            </span>
+        </motion.a>
     );
 }
 

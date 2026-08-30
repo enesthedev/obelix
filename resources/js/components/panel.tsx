@@ -19,7 +19,7 @@ export function Panel({
     return (
         <section
             className={cn(
-                'flex min-w-0 flex-col gap-4 rounded-2xl border bg-surface p-4',
+                'flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 transition-shadow duration-150 hover:shadow-xs md:p-6',
                 className,
             )}
             {...props}
