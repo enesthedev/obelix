@@ -11,6 +11,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarRail,
 } from '@/components/ui/sidebar';
 import { mainNavigation, settingsEntry } from '@/navigation';
 import { dashboard } from '@/routes';
@@ -49,6 +50,7 @@ export function AppSidebar() {
                 <NavMain items={[settingsEntry]} />
                 <NavUser />
             </SidebarFooter>
+            <SidebarRail />
         </Sidebar>
     );
 }

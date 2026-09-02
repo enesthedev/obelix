@@ -16,6 +16,7 @@ import type {
     ValueType,
 } from 'recharts/types/component/DefaultTooltipContent';
 import { AvatarGroup } from '@/components/avatar-group';
+import { PageHeader } from '@/components/page-header';
 import { Panel } from '@/components/panel';
 import { Stat } from '@/components/stat';
 import { Badge } from '@/components/ui/badge';
@@ -133,11 +134,12 @@ export default function Dashboard() {
     return (
         <>
             <Head title="Dashboard" />
+            <PageHeader title="Dashboard" />
             <motion.div
                 variants={stagger}
                 initial="initial"
                 animate="animate"
-                className="grid flex-1 auto-rows-min gap-3 p-4 md:p-5 lg:grid-cols-12"
+                className="grid flex-1 auto-rows-min gap-3 px-4 py-6 md:px-8 lg:grid-cols-12"
             >
                 <RevenuePanel />
                 <SubscriptionsPanel />
