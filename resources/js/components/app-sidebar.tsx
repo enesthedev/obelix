@@ -1,7 +1,8 @@
 import { Link } from '@inertiajs/react';
-import { LayoutGrid, Settings } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
+import { CommandPalette } from '@/components/command-palette';
 import { NavMain } from '@/components/nav-main';
+import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
     SidebarContent,
@@ -11,36 +12,19 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { mainNavigation, settingsEntry } from '@/navigation';
 import { dashboard } from '@/routes';
-import { edit as editProfile } from '@/routes/profile';
-import type { NavItem } from '@/types';
-
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Settings',
-        href: editProfile(),
-        icon: Settings,
-    },
-];
 
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" className="border-r-border">
-            <SidebarHeader className="h-14 justify-center">
+        <Sidebar collapsible="icon">
+            <SidebarHeader className="gap-4 px-3 pt-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            className="hover:bg-transparent"
+                            className="hover:bg-transparent active:bg-transparent"
                         >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
@@ -48,14 +32,22 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+                <CommandPalette />
             </SidebarHeader>
 
-            <SidebarContent className="pt-2">
-                <NavMain items={mainNavItems} />
+            <SidebarContent className="gap-4 pt-3">
+                {mainNavigation.map((group, index) => (
+                    <NavMain
+                        key={group.label ?? index}
+                        label={group.label}
+                        items={group.items}
+                    />
+                ))}
             </SidebarContent>
 
-            <SidebarFooter className="pb-3">
-                <NavMain items={footerNavItems} />
+            <SidebarFooter className="gap-2 pb-3">
+                <NavMain items={[settingsEntry]} />
+                <NavUser />
             </SidebarFooter>
         </Sidebar>
     );

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { motion } from 'motion/react';
 import {
     SidebarGroup,
+    SidebarGroupLabel,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
@@ -10,11 +11,18 @@ import { useCurrentUrl } from '@/hooks/use-current-url';
 import { slide } from '@/lib/motion';
 import type { NavItem } from '@/types';
 
-export function NavMain({ items }: { items: NavItem[] }) {
+export function NavMain({
+    label,
+    items,
+}: {
+    label?: string;
+    items: NavItem[];
+}) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <SidebarGroup className="px-2 py-0">
+            {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
             <SidebarMenu className="gap-1">
                 {items.map((item) => {
                     const isActive = isCurrentOrParentUrl(item.href);
@@ -25,7 +33,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                 asChild
                                 isActive={isActive}
                                 tooltip={{ children: item.title }}
-                                className="text-muted-foreground transition-colors duration-150 hover:text-foreground data-[active=true]:bg-transparent data-[active=true]:text-brand"
+                                className="font-medium text-sidebar-foreground/80 transition-colors duration-150 hover:text-sidebar-foreground data-[active=true]:bg-transparent data-[active=true]:text-sidebar-foreground [&[data-active=true]>svg]:text-brand"
                             >
                                 <Link
                                     href={item.href}
@@ -36,7 +44,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
                                         <motion.span
                                             layoutId="nav-active"
                                             transition={slide}
-                                            className="absolute inset-0 rounded-md bg-brand-soft"
+                                            className="absolute inset-0 rounded-md bg-sidebar-accent"
                                         />
                                     )}
                                     {item.icon && (
