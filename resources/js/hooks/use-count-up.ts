@@ -1,28 +1,25 @@
-import { useEffect, useState } from 'react';
+import { animate, useReducedMotion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { ease } from '@/lib/motion';
 
-/** Counts from 0 to `target` once on mount; jumps straight there under reduced motion. */
-export function useCountUp(target: number, duration = 900): number {
+/** Animates a number to `target`, from wherever it is now; jumps under reduced motion. */
+export function useCountUp(target: number, duration = 0.9): number {
     const [value, setValue] = useState(0);
+    const current = useRef(0);
+    const reduceMotion = useReducedMotion();
 
     useEffect(() => {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            setValue(target);
-
-            return;
-        }
-
-        const start = performance.now();
-        let frame = requestAnimationFrame(function tick(now) {
-            const progress = Math.min((now - start) / duration, 1);
-            setValue(target * (1 - (1 - progress) ** 4));
-
-            if (progress < 1) {
-                frame = requestAnimationFrame(tick);
-            }
+        const controls = animate(current.current, target, {
+            duration: reduceMotion ? 0 : duration,
+            ease,
+            onUpdate: (latest) => {
+                current.current = latest;
+                setValue(latest);
+            },
         });
 
-        return () => cancelAnimationFrame(frame);
-    }, [target, duration]);
+        return () => controls.stop();
+    }, [target, duration, reduceMotion]);
 
     return value;
 }

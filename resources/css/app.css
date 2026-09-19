@@ -53,20 +53,6 @@
     --color-ring: var(--ring);
 
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-    --animate-rise: rise 320ms var(--ease-smooth) both;
-
-    @keyframes rise {
-        from {
-            opacity: 0;
-            transform: translateY(6px);
-        }
-    }
-
-    @keyframes grow {
-        from {
-            transform: scaleX(0);
-        }
-    }
 
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
@@ -148,11 +134,4 @@
             transition-duration: 1ms !important;
         }
     }
-}
-
-/* Inertia page visits cross-fade (start-app.tsx turns view transitions on). */
-::view-transition-old(root),
-::view-transition-new(root) {
-    animation-duration: 180ms;
-    animation-timing-function: var(--ease-smooth);
 }

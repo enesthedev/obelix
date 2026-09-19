@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import {
     Area,
@@ -20,6 +21,7 @@ import { Stat } from '@/components/stat';
 import { Badge } from '@/components/ui/badge';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useCountUp } from '@/hooks/use-count-up';
+import { ease, rise, slide, stagger } from '@/lib/motion';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
 
@@ -125,30 +127,29 @@ const shortDate = new Intl.DateTimeFormat('en-US', {
 });
 const formatDate = (value: string) => shortDate.format(new Date(value));
 
-/** Staggers the one entrance this page plays (DESIGN.md: Motion). */
-const rise = (index: number) => ({
-    className: 'animate-rise',
-    style: { animationDelay: `${index * 40}ms` },
-});
+const MotionPanel = motion.create(Panel);
 
 export default function Dashboard() {
     return (
         <>
             <Head title="Dashboard" />
-            <div className="grid flex-1 auto-rows-min gap-3 p-4 md:p-5 lg:grid-cols-12">
-                <RevenuePanel {...rise(0)} />
-                <SubscriptionsPanel {...rise(1)} />
-                <NextStepsPanel {...rise(2)} />
-                <PlansPanel {...rise(3)} />
-                <CustomersPanel {...rise(4)} />
-            </div>
+            <motion.div
+                variants={stagger}
+                initial="initial"
+                animate="animate"
+                className="grid flex-1 auto-rows-min gap-3 p-4 md:p-5 lg:grid-cols-12"
+            >
+                <RevenuePanel />
+                <SubscriptionsPanel />
+                <NextStepsPanel />
+                <PlansPanel />
+                <CustomersPanel />
+            </motion.div>
         </>
     );
 }
 
-type SectionProps = { className: string; style: React.CSSProperties };
-
-function RevenuePanel({ className, style }: SectionProps) {
+function RevenuePanel() {
     const [range, setRange] = useState<Range>('30d');
     const days = ranges[range];
     const current = revenue.slice(-days);
@@ -158,11 +159,11 @@ function RevenuePanel({ className, style }: SectionProps) {
     const shown = useCountUp(total);
 
     return (
-        <Panel
+        <MotionPanel
+            variants={rise}
             title="Revenue"
             description="Paid invoices, before refunds"
-            className={cn('lg:col-span-5', className)}
-            style={style}
+            className="lg:col-span-5"
             action={
                 <ToggleGroup
                     type="single"
@@ -174,9 +175,16 @@ function RevenuePanel({ className, style }: SectionProps) {
                         <ToggleGroupItem
                             key={key}
                             value={key}
-                            className="h-7 rounded-full! px-3 text-xs text-muted-foreground transition-colors duration-150 data-[state=on]:bg-surface data-[state=on]:text-foreground data-[state=on]:shadow-xs"
+                            className="relative h-7 rounded-full! px-3 text-xs text-muted-foreground transition-colors duration-150 data-[state=on]:bg-transparent data-[state=on]:text-foreground"
                         >
-                            {key}
+                            {range === key && (
+                                <motion.span
+                                    layoutId="revenue-range"
+                                    transition={slide}
+                                    className="absolute inset-0 rounded-full bg-surface shadow-xs"
+                                />
+                            )}
+                            <span className="relative">{key}</span>
                         </ToggleGroupItem>
                     ))}
                 </ToggleGroup>
@@ -256,7 +264,7 @@ function RevenuePanel({ className, style }: SectionProps) {
                     </AreaChart>
                 </ResponsiveContainer>
             </div>
-        </Panel>
+        </MotionPanel>
     );
 }
 
@@ -280,17 +288,17 @@ function RevenueTooltip({
     );
 }
 
-function SubscriptionsPanel({ className, style }: SectionProps) {
+function SubscriptionsPanel() {
     const active = 2044;
     const goal = 2500;
     const shown = useCountUp(active);
 
     return (
-        <Panel
+        <MotionPanel
+            variants={rise}
             title="Subscriptions"
             description="Customers on a paid plan"
-            className={cn('lg:col-span-4', className)}
-            style={style}
+            className="lg:col-span-4"
         >
             <p className="text-4xl font-semibold tracking-tight tabular-nums">
                 {Math.round(shown).toLocaleString('en-US')}
@@ -317,17 +325,20 @@ function SubscriptionsPanel({ className, style }: SectionProps) {
                     </span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-muted">
-                    <div
-                        className="h-full origin-left animate-[grow_900ms_var(--ease-smooth)_both] rounded-full bg-brand"
+                    <motion.div
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: 0.9, ease, delay: 0.2 }}
+                        className="h-full origin-left rounded-full bg-brand"
                         style={{ width: `${(active / goal) * 100}%` }}
                     />
                 </div>
             </div>
-        </Panel>
+        </MotionPanel>
     );
 }
 
-function NextStepsPanel({ className, style }: SectionProps) {
+function NextStepsPanel() {
     const steps = [
         {
             title: 'Make the theme yours',
@@ -344,14 +355,11 @@ function NextStepsPanel({ className, style }: SectionProps) {
     ];
 
     return (
-        <Panel
+        <MotionPanel
+            variants={rise}
             title="Next steps"
             description="Turn Obelix into your product"
-            className={cn(
-                'bg-primary text-primary-foreground lg:col-span-3 [&_header_p]:text-primary-foreground/60',
-                className,
-            )}
-            style={style}
+            className="bg-primary text-primary-foreground lg:col-span-3 [&_header_p]:text-primary-foreground/60"
         >
             <ol className="flex flex-col gap-3">
                 {steps.map((step, index) => (
@@ -368,22 +376,23 @@ function NextStepsPanel({ className, style }: SectionProps) {
                     </li>
                 ))}
             </ol>
-        </Panel>
+        </MotionPanel>
     );
 }
 
-function PlansPanel({ className, style }: SectionProps) {
+function PlansPanel() {
     return (
-        <Panel
+        <MotionPanel
+            variants={rise}
             title="Plans"
             description="Customers per plan"
-            className={cn('lg:col-span-4', className)}
-            style={style}
+            className="lg:col-span-4"
         >
-            <ul className="flex flex-col gap-2">
+            <motion.ul variants={stagger} className="flex flex-col gap-2">
                 {plans.map((plan) => (
-                    <li
+                    <motion.li
                         key={plan.name}
+                        variants={rise}
                         className="flex items-center justify-between gap-3 rounded-xl bg-muted p-3 transition-colors duration-150 hover:bg-accent"
                     >
                         <div>
@@ -405,10 +414,10 @@ function PlansPanel({ className, style }: SectionProps) {
                             </p>
                         </div>
                         <AvatarGroup names={plan.team} />
-                    </li>
+                    </motion.li>
                 ))}
-            </ul>
-        </Panel>
+            </motion.ul>
+        </MotionPanel>
     );
 }
 
@@ -418,13 +427,13 @@ const statusStyles: Record<string, string> = {
     'Past due': 'border-destructive/30 text-destructive',
 };
 
-function CustomersPanel({ className, style }: SectionProps) {
+function CustomersPanel() {
     return (
-        <Panel
+        <MotionPanel
+            variants={rise}
             title="Recent customers"
             description="Accounts created in the last 30 days"
-            className={cn('lg:col-span-8', className)}
-            style={style}
+            className="lg:col-span-8"
         >
             {customers.length === 0 ? (
                 <p className="rounded-xl bg-muted p-6 text-center text-muted-foreground">
@@ -448,10 +457,11 @@ function CustomersPanel({ className, style }: SectionProps) {
                                 </th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <motion.tbody variants={stagger}>
                             {customers.map((customer) => (
-                                <tr
+                                <motion.tr
                                     key={customer.email}
+                                    variants={rise}
                                     className="border-t transition-colors duration-150 hover:bg-accent/60"
                                 >
                                     <td className="px-4 py-2.5">
@@ -482,13 +492,13 @@ function CustomersPanel({ className, style }: SectionProps) {
                                             {customer.status}
                                         </Badge>
                                     </td>
-                                </tr>
+                                </motion.tr>
                             ))}
-                        </tbody>
+                        </motion.tbody>
                     </table>
                 </div>
             )}
-        </Panel>
+        </MotionPanel>
     );
 }
 

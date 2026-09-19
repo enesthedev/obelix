@@ -1,4 +1,5 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { MotionConfig } from 'motion/react';
 import type { ComponentType } from 'react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { Toaster } from '@/components/ui/sonner';
@@ -22,17 +23,14 @@ export function startApp(
             resolvePageComponent(`./pages/${name}.tsx`, pages) as never,
         layout,
         strictMode: true,
-        defaults: {
-            visitOptions: (_href, options) => ({
-                viewTransition: options.method === 'get',
-            }),
-        },
         withApp(app) {
             return (
-                <TooltipProvider delayDuration={0}>
-                    {app}
-                    <Toaster />
-                </TooltipProvider>
+                <MotionConfig reducedMotion="user">
+                    <TooltipProvider delayDuration={0}>
+                        {app}
+                        <Toaster />
+                    </TooltipProvider>
+                </MotionConfig>
             );
         },
         progress: {

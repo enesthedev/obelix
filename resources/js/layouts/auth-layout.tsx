@@ -1,3 +1,4 @@
+import { PageTransition } from '@/components/page-transition';
 import AuthLayoutTemplate from '@/layouts/auth/auth-simple-layout';
 
 export default function AuthLayout({
@@ -11,7 +12,7 @@ export default function AuthLayout({
 }) {
     return (
         <AuthLayoutTemplate title={title} description={description}>
-            {children}
+            <PageTransition>{children}</PageTransition>
         </AuthLayoutTemplate>
     );
 }

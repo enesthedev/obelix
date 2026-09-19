@@ -72,11 +72,15 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code (ADR 0002).
 
 ## Motion
 
-- `--ease-smooth` (`cubic-bezier(0.22, 1, 0.36, 1)`), 150ms for hover/press, 240–320ms for entrances.
-- Buttons scale to 98% on press. Menus and dialogs use the tw-animate fade/zoom already in the primitives.
-- The dashboard has one entrance: panels rise (`animate-rise`, staggered by 40ms), the chart draws, the headline number counts up. Other pages don't animate on load.
-- Page visits cross-fade in 180ms through Inertia view transitions (GET visits only).
-- Reduced motion collapses all of it: a global guard in `app.css`, and `useCountUp` jumps to the final value.
+Built with `motion` (`motion/react`); shared values live in `resources/js/lib/motion.ts`.
+
+- Easing `ease` = `--ease-smooth` (`cubic-bezier(0.22, 1, 0.36, 1)`). 150ms CSS transitions for hover and press; buttons scale to 98% on press.
+- **Page change:** every page fades up 8px (`PageTransition` in the app and auth layouts). The rail and top bar stay put.
+- **First load of a data page:** panels play `rise` one after another (`stagger`), and rows or tiles inside them follow. Use the variants, not new timings.
+- **Numbers:** `useCountUp` animates a value to its target and from the old value when it changes (range switches).
+- **Indicators:** selected nav item and segmented controls slide with `layoutId` and the `slide` spring.
+- Menus and dialogs keep the tw-animate fade/zoom built into the primitives.
+- Reduced motion: `MotionConfig reducedMotion="user"` drops transforms, `useCountUp` jumps, and a global guard in `app.css` shortens CSS transitions.
 
 ## Not in this theme
 
