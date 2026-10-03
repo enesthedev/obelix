@@ -22,6 +22,11 @@ export function startApp(
             resolvePageComponent(`./pages/${name}.tsx`, pages) as never,
         layout,
         strictMode: true,
+        defaults: {
+            visitOptions: (_href, options) => ({
+                viewTransition: options.method === 'get',
+            }),
+        },
         withApp(app) {
             return (
                 <TooltipProvider delayDuration={0}>

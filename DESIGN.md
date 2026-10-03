@@ -62,8 +62,10 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code (ADR 0002).
 ## Components
 
 - **Buttons:** pills (the one edit to `components/ui/button.tsx`). `default` is the ink pill; `outline` the quiet alternative; `ghost` for icon buttons in bars. One primary per panel.
-- **Panel:** `bg-surface rounded-2xl border p-4`, title row 16px/600 with an optional action on the right.
-- **Stat:** label (12 muted) above value (32+ ink, tabular) above delta (`positive`/`destructive`).
+- **Panel** (`components/panel.tsx`): `bg-surface rounded-2xl border p-4`, title row 16px/600, optional description and action on the right. One inverted (`bg-primary`) panel per page at most, for guidance.
+- **Stat** (`components/stat.tsx`): label (12 muted) above value (ink, tabular) above delta (`positive`/`destructive`).
+- **Avatar group** (`components/avatar-group.tsx`): initials with a surface ring, `+n` overflow in an ink circle.
+- **Charts:** recharts, styled with token CSS variables (`var(--brand)`, `var(--border)`), one series in `brand` with a soft fade fill, tooltip as a small popover.
 - **Table:** 14px rows, muted header, row hover `bg-accent`, status as an outline pill, avatars stacked with a white ring.
 - **Segmented control:** `bg-muted rounded-full p-1`, selected segment `bg-surface` with a hairline.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.
@@ -73,7 +75,8 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code (ADR 0002).
 - `--ease-smooth` (`cubic-bezier(0.22, 1, 0.36, 1)`), 150ms for hover/press, 240–320ms for entrances.
 - Buttons scale to 98% on press. Menus and dialogs use the tw-animate fade/zoom already in the primitives.
 - The dashboard has one entrance: panels rise (`animate-rise`, staggered by 40ms), the chart draws, the headline number counts up. Other pages don't animate on load.
-- Reduced motion collapses all of it (handled globally in `app.css`; `motion` reads the user setting).
+- Page visits cross-fade in 180ms through Inertia view transitions (GET visits only).
+- Reduced motion collapses all of it: a global guard in `app.css`, and `useCountUp` jumps to the final value.
 
 ## Not in this theme
 
