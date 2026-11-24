@@ -2,9 +2,10 @@
 
 Hard rules for Obelix. Every agent and contributor follows the accepted ones. To change one, write a new ADR that supersedes it; never work around an accepted ADR in code.
 
-| ADR                                | Decision                                        | Status   |
-| ---------------------------------- | ----------------------------------------------- | -------- |
-| [0001](0001-private-app-bundle.md) | Signed-in pages are never served from `public/` | Accepted |
+| ADR                                | Decision                                                            | Status   |
+| ---------------------------------- | ------------------------------------------------------------------- | -------- |
+| [0001](0001-private-app-bundle.md) | Signed-in pages are never served from `public/`                     | Accepted |
+| [0002](0002-design-source.md)      | `DESIGN.md` and tokens are the only design source; light theme only | Accepted |
 
 ## Format
 
