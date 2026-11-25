@@ -9,14 +9,21 @@
 
 @theme {
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
 
+    --radius-2xl: calc(var(--radius) + 4px);
+    --radius-xl: var(--radius);
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
 
+    --color-canvas: var(--canvas);
+    --color-surface: var(--surface);
+    --color-positive: var(--positive);
+    --color-brand: var(--brand);
+    --color-brand-soft: var(--brand-soft);
     --color-background: var(--background);
     --color-foreground: var(--foreground);
 
@@ -45,6 +52,16 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --animate-rise: rise 320ms var(--ease-smooth) both;
+
+    @keyframes rise {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+    }
+
     --color-chart-1: var(--chart-1);
     --color-chart-2: var(--chart-2);
     --color-chart-3: var(--chart-3);
@@ -61,40 +78,50 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/*
+ * Obelix light theme. DESIGN.md explains every token; change it there first.
+ * Canvas is the page, surface is a panel on it, muted is a tile inside a panel.
+ */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --canvas: #eceef2;
+    --surface: #ffffff;
+    --positive: #13804b;
+    --brand: #2c55f5;
+    --brand-soft: #e9eeff;
+
+    --background: var(--canvas);
+    --foreground: #15171c;
+    --card: var(--surface);
+    --card-foreground: #15171c;
+    --popover: var(--surface);
+    --popover-foreground: #15171c;
+    --primary: #15171c;
+    --primary-foreground: #ffffff;
+    --secondary: #f4f5f7;
+    --secondary-foreground: #15171c;
+    --muted: #f4f5f7;
+    --muted-foreground: #696f7b;
+    --accent: #f0f1f4;
+    --accent-foreground: #15171c;
+    --destructive: #d23b3b;
+    --destructive-foreground: #d23b3b;
+    --border: #e2e5ea;
+    --input: #dcdfe5;
+    --ring: var(--brand);
+    --chart-1: var(--brand);
+    --chart-2: #8aa2ff;
+    --chart-3: #15171c;
+    --chart-4: #9aa0aa;
+    --chart-5: #13804b;
+    --radius: 0.75rem;
+    --sidebar: var(--surface);
+    --sidebar-foreground: #15171c;
+    --sidebar-primary: #15171c;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #f0f1f4;
+    --sidebar-accent-foreground: #15171c;
+    --sidebar-border: #e2e5ea;
+    --sidebar-ring: var(--brand);
 }
 
 @layer base {
@@ -103,6 +130,16 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-[13px] text-foreground;
+        font-feature-settings: 'cv11', 'ss01';
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 1ms !important;
+            transition-duration: 1ms !important;
+        }
     }
 }

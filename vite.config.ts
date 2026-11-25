@@ -31,7 +31,7 @@ export default defineConfig(({ mode }) => {
                           ],
                           refresh: true,
                           fonts: [
-                              bunny('Instrument Sans', {
+                              bunny('Hanken Grotesk', {
                                   weights: [400, 500, 600],
                               }),
                           ],
