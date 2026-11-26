@@ -3,7 +3,6 @@ import type { ComponentType } from 'react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { initializeTheme } from '@/hooks/use-appearance';
 
 type Layout = ComponentType<any> | ComponentType<any>[] | null;
 
@@ -35,7 +34,4 @@ export function startApp(
             color: '#4B5563',
         },
     });
-
-    // This will set light / dark mode on load...
-    initializeTheme();
 }
