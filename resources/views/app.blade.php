@@ -37,7 +37,9 @@
         @fonts
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        {{-- Signed-in users load the private bundle (docs/adr/0001-private-app-bundle.md) --}}
+        @php($build = \App\Support\Vite::buildFor(request()))
+        @vite(['resources/css/app.css', $build === \App\Support\Vite::PRIVATE_BUILD ? 'resources/js/app-private.tsx' : 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"], $build)
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>

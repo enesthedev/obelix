@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Vite;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite as ViteFacade;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -23,7 +25,11 @@ class HandleInertiaRequests extends Middleware
      */
     public function version(Request $request): ?string
     {
-        return parent::version($request);
+        // Each side gets its own version, so crossing login or logout forces
+        // a full reload that loads the other bundle.
+        $build = Vite::buildFor($request);
+
+        return $build.':'.ViteFacade::manifestHash($build);
     }
 
     /**

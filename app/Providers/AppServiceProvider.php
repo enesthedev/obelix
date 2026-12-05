@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Support\Vite;
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Vite as BaseVite;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -15,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(BaseVite::class, Vite::class);
     }
 
     /**
