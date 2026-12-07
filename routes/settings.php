@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\Permission;
+use App\Http\Controllers\Settings\IntegrationsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use Illuminate\Auth\Middleware\RequirePassword;
@@ -22,7 +24,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
+});
 
+Route::middleware(['auth', 'verified', 'can:'.Permission::ManageIntegrations->value])->group(function () {
+    Route::get('settings/integrations', [IntegrationsController::class, 'edit'])->name('integrations.edit');
+    Route::put('settings/integrations', [IntegrationsController::class, 'update'])->name('integrations.update');
+    Route::delete('settings/integrations', [IntegrationsController::class, 'destroy'])->name('integrations.destroy');
 });
 
 Route::get('.well-known/passkey-endpoints', function () {

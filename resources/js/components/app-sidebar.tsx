@@ -19,10 +19,12 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { mainNavigation, settingsEntry } from '@/navigation';
+import { settingsEntry, useNavigation } from '@/navigation';
 import { dashboard } from '@/routes';
 
 export function AppSidebar() {
+    const navigation = useNavigation();
+
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader className="gap-4 px-2 pt-4">
@@ -53,7 +55,7 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent className="gap-4 pt-3">
-                {mainNavigation.map((group, index) => (
+                {navigation.main.map((group, index) => (
                     <NavMain
                         key={group.label ?? index}
                         label={group.label}

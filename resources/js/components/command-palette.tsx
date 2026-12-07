@@ -11,21 +11,21 @@ import {
 } from '@/components/ui/command';
 import { useSidebar } from '@/components/ui/sidebar';
 import { toUrl } from '@/lib/utils';
-import { mainNavigation, settingsNavigation } from '@/navigation';
+import { useNavigation } from '@/navigation';
 import type { NavItem } from '@/types';
-
-const groups = [
-    ...mainNavigation.map((group) => ({
-        heading: group.label ?? 'Pages',
-        items: group.items,
-    })),
-    { heading: 'Settings', items: settingsNavigation },
-];
 
 /** The sidebar search button and the ⌘K palette it opens. */
 export function CommandPalette() {
     const [open, setOpen] = useState(false);
     const { setOpenMobile } = useSidebar();
+    const navigation = useNavigation();
+    const groups = [
+        ...navigation.main.map((group) => ({
+            heading: group.label ?? 'Pages',
+            items: group.items,
+        })),
+        { heading: 'Settings', items: navigation.settings },
+    ];
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
