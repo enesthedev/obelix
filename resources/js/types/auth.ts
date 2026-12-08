@@ -12,6 +12,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** Permission names (app/Enums/Permission.php); check these, not roles. */
+    permissions: string[];
 };
 
 export type Passkey = {

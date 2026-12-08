@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\Permission;
+use App\Enums\Role;
+use App\Models\User;
 use Laravel\Fortify\Features;
 
 beforeEach(function () {
@@ -22,4 +25,21 @@ test('new users can register', function () {
 
     $this->assertAuthenticated();
     $response->assertRedirect(route('dashboard', absolute: false));
+});
+
+test('the first user to register becomes the admin and later users do not', function () {
+    $register = fn (string $email) => $this->post(route('register.store'), [
+        'name' => 'Someone',
+        'email' => $email,
+        'password' => 'password',
+        'password_confirmation' => 'password',
+    ]);
+
+    $register('first@example.com');
+    auth()->logout();
+    $register('second@example.com');
+
+    expect(User::firstWhere('email', 'first@example.com')->can(Permission::ManageIntegrations))->toBeTrue()
+        ->and(User::firstWhere('email', 'second@example.com')->can(Permission::ManageIntegrations))->toBeFalse()
+        ->and(User::firstWhere('email', 'second@example.com')->hasRole(Role::User))->toBeTrue();
 });
