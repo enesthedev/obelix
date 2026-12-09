@@ -42,6 +42,8 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code.
 
 ## Layout
 
+A typical data page (the starter dashboard ships empty):
+
 ```
 ┌──────────────┬─────────────────────────────────────────────┐
 │ ◼ Obelix     │ Dashboard                     [Last 30 ▾]   │  page header
@@ -67,8 +69,8 @@ Never use raw palette (`bg-blue-500`) or hex classes in app code.
 - **Search / command palette** (`components/command-palette.tsx`): cmd+K or the sidebar button. Lists everything in `navigation.ts`; add a page there and it is searchable.
 - **Page header** (`components/page-header.tsx`): title, description, actions on the right, optional link tabs with a sliding underline (settings uses them).
 - **Card** (`components/panel.tsx`, `Panel`): title, description and an optional action in the header.
-- **Metrics card:** tabs of label, value and trend sentence; the selected tab gets a cobalt dot and underline and drives one large area chart (`components/ui/chart.tsx`).
-- **Table:** muted header, hairline rows, row hover `bg-accent/50`, status as an outline pill, avatars stacked (`components/avatar-group.tsx`).
+- **Metrics card:** tabs of label, value and trend sentence; the selected tab gets a cobalt dot and underline and drives one large area chart (`components/ui/chart.tsx`, with `recharts`).
+- **Table:** muted header, hairline rows, row hover `bg-accent/50`, status as an outline pill.
 - **Help card:** cobalt icon tile, title and one-line description, whole card is the link.
 - Every data view has loading (skeleton in the final shape), empty (what to do next) and error states.
 
@@ -79,9 +81,8 @@ Built with `motion` (`motion/react`); shared values live in `resources/js/lib/mo
 - Easing `ease` = `--ease-smooth` (`cubic-bezier(0.22, 1, 0.36, 1)`). 150ms CSS transitions for hover and press; buttons scale to 98% on press.
 - **Page change:** content fades up 8px (`PageTransition`). Pages in one section (settings) keep their header and only swap the content.
 - **First load:** cards play `rise` one after another (`stagger`); rows inside them follow.
-- **Numbers:** `useCountUp` animates to the target and from the old value when the range changes.
 - **Selection:** nav rows, page tabs and metric tabs slide with `layoutId` and the `slide` spring.
-- Reduced motion: `MotionConfig reducedMotion="user"` drops transforms, `useCountUp` jumps, and a guard in `app.css` shortens CSS transitions.
+- Reduced motion: `MotionConfig reducedMotion="user"` drops transforms, and a guard in `app.css` shortens CSS transitions.
 
 ## Not in this theme
 
