@@ -15,6 +15,23 @@
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
+        {{-- A public page lists its other languages; every other page stays out of search (docs/adr/0004-every-string-is-translatable.md) --}}
+        @if ($alternates = $page['props']['alternates'] ?? [])
+            <link rel="canonical" href="{{ $alternates[app()->getLocale()] }}">
+            @foreach ($alternates as $code => $href)
+                <link rel="alternate" hreflang="{{ $code }}" href="{{ $href }}">
+            @endforeach
+            <link rel="alternate" hreflang="x-default" href="{{ $alternates[\App\Enums\Locale::default()->value] }}">
+            <meta property="og:locale" content="{{ \App\Enums\Locale::from(app()->getLocale())->ogLocale() }}">
+            @foreach (\App\Enums\Locale::cases() as $locale)
+                @unless ($locale->value === app()->getLocale())
+                    <meta property="og:locale:alternate" content="{{ $locale->ogLocale() }}">
+                @endunless
+            @endforeach
+        @else
+            <meta name="robots" content="noindex">
+        @endif
+
         @fonts
 
         @viteReactRefresh

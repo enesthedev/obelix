@@ -6,6 +6,8 @@ use App\Enums\Locale;
 use App\Support\GoogleAnalytics;
 use App\Support\Vite;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Inertia\Inertia;
 use Inertia\Middleware;
@@ -59,8 +61,41 @@ class HandleInertiaRequests extends Middleware
             'locales' => array_map(fn (Locale $locale): array => ['code' => $locale->value, 'label' => $locale->label()], Locale::cases()),
             // Sent once per language: the client keeps it until the language changes.
             'translations' => Inertia::once(fn (): array => $this->translations($request))->as('translations.'.app()->getLocale()),
+            'alternates' => $this->alternates($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * This page's URL in every language, for a page registered with Route::localized; empty elsewhere. The
+     * language switcher links to them and the root view turns them into hreflang links.
+     *
+     * @return array<string, string>
+     */
+    private function alternates(Request $request): array
+    {
+        $route = $request->route();
+        $key = $route?->getAction('localized');
+
+        if (! $route || ! is_string($key)) {
+            return [];
+        }
+
+        $urls = [];
+        $parameters = $route->originalParameters();
+
+        foreach (Locale::cases() as $locale) {
+            $uri = (string) Route::getRoutes()->getByName(($locale->isDefault() ? '' : $locale->value.'.').$key)?->uri();
+
+            // Built from the URI, not route(): route() appends a route's defaults (Inertia's component) as a query.
+            $urls[$locale->value] = URL::to(preg_replace_callback(
+                '/\{(\w+)\??\}/',
+                fn (array $match): string => (string) ($parameters[$match[1]] ?? ''),
+                $uri,
+            ) ?? '');
+        }
+
+        return $urls;
     }
 
     /**

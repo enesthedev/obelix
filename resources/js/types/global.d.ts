@@ -18,6 +18,8 @@ declare module '@inertiajs/core' {
             locales: { code: string; label: string }[];
             /** English text → this language's text; read through t(). */
             translations: Record<string, string>;
+            /** This page in every language (locale → URL); empty for pages that are not localized. */
+            alternates: Record<string, string>;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

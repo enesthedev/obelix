@@ -9,7 +9,7 @@ use App\Http\Controllers\PrivateAssetController;
 use App\Support\Vite;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::localized('home', fn (string $uri) => Route::inertia($uri, 'welcome'));
 
 Route::put('locale', LocaleController::class)->name('locale.update');
 

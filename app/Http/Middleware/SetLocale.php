@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\Locale;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -24,13 +25,21 @@ class SetLocale
         $codes = array_column(Locale::cases(), 'value');
         $default = Locale::default()->value;
 
-        $locale = Locale::tryFrom((string) ($request->route()?->defaults['locale'] ?? ''))
+        $fromUrl = Locale::tryFrom((string) $request->route()?->getAction('locale'));
+
+        // A guest who opens a page in a language keeps it on the pages without one in the URL (login, register).
+        if ($fromUrl && ! $request->user()) {
+            $request->session()->put('locale', $fromUrl->value);
+        }
+
+        $locale = $fromUrl
             ?? $request->user()->locale
             ?? Locale::tryFrom((string) $request->session()->get('locale'))
             ?? Locale::tryFrom((string) $request->getPreferredLanguage([$default, ...array_diff($codes, [$default])]))
             ?? Locale::default();
 
         app()->setLocale($locale->value);
+        Date::setLocale($locale->value);
 
         return $next($request);
     }

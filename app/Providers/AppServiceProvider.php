@@ -2,16 +2,19 @@
 
 namespace App\Providers;
 
+use App\Enums\Locale;
 use App\Settings\AnalyticsSettings;
 use App\Support\GoogleAnalytics;
 use App\Support\Vite;
 use Carbon\CarbonImmutable;
+use Closure;
 use Google\Analytics\Data\V1beta\Client\BetaAnalyticsDataClient;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Vite as BaseVite;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Spatie\Analytics\Analytics;
@@ -34,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAnalytics();
+        $this->configureLocalizedRoutes();
 
         // Signed-in pages' strings live apart, so the guest side never ships them (ADR 0001).
         Lang::addJsonPath(lang_path('dashboard'));
@@ -92,5 +96,27 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Route::localized('about', fn (string $uri) => Route::inertia($uri, 'about')) registers one real route per
+     * language: /about named "about" for the default, /tr/hakkimizda named "tr.about" for Turkish. Slugs come from
+     * lang/{locale}/routes.php. Each route carries its language, which SetLocale applies and the page's hreflang
+     * links list (docs/adr/0004-every-string-is-translatable.md).
+     */
+    private function configureLocalizedRoutes(): void
+    {
+        Route::macro('localized', function (string $key, Closure $register): void {
+            foreach (Locale::cases() as $locale) {
+                $prefix = $locale->isDefault() ? '' : $locale->value;
+                $slug = (string) trans('routes.'.$key, [], $locale->value);
+
+                /** @var \Illuminate\Routing\Route $route */
+                $route = $register(trim($prefix.'/'.$slug, '/') ?: '/', $locale);
+
+                $route->name(($prefix ? $prefix.'.' : '').$key)
+                    ->setAction([...$route->getAction(), 'locale' => $locale->value, 'localized' => $key]);
+            }
+        });
     }
 }
