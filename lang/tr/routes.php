@@ -9,6 +9,9 @@ return [
     'dashboard' => 'panel',
     'analytics' => 'analitik',
     'integrations' => 'entegrasyonlar',
+    'users' => 'kullanicilar',
+    'users/roles' => 'kullanicilar/roller',
+    'setup' => 'kurulum',
     'settings/profile' => 'ayarlar/profil',
     'settings/security' => 'ayarlar/guvenlik',
 ];

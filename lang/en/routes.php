@@ -10,6 +10,9 @@ return [
     'dashboard' => 'dashboard',
     'analytics' => 'analytics',
     'integrations' => 'integrations',
+    'users' => 'users',
+    'users/roles' => 'users/roles',
+    'setup' => 'setup',
     'settings/profile' => 'settings/profile',
     'settings/security' => 'settings/security',
 ];

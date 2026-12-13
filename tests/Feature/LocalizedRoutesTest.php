@@ -4,6 +4,8 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the default language has unprefixed URLs and the other is prefixed', function () {
+    installed();
+
     expect(route('home.en'))->toBe(url('/'))
         ->and(route('home.tr'))->toBe(url('/tr'));
 
@@ -19,6 +21,8 @@ test('the URL decides the language of a public page, whatever was chosen elsewhe
 });
 
 test('public pages list their languages for search engines', function () {
+    installed();
+
     $this->get('/tr')
         ->assertSee('<html lang="tr">', false)
         ->assertSee('<link rel="canonical" href="'.url('/tr').'">', false)
@@ -30,6 +34,8 @@ test('public pages list their languages for search engines', function () {
 });
 
 test('auth and signed-in pages stay out of search and have no alternates', function () {
+    installed();
+
     $this->get(route('login'))
         ->assertSee('<meta name="robots" content="noindex">', false)
         ->assertDontSee('hreflang');
@@ -40,6 +46,8 @@ test('auth and signed-in pages stay out of search and have no alternates', funct
 });
 
 test('a guest who opens a page in Turkish keeps Turkish on the login page', function () {
+    installed();
+
     $this->get('/tr');
 
     $this->get(route('login'))->assertInertia(fn (Assert $page) => $page->where('locale', 'tr'));

@@ -5,6 +5,7 @@ import {
     LayoutGrid,
     ShieldCheck,
     UserRound,
+    Users,
 } from 'lucide-react';
 import { localizedRoute } from '@/lib/i18n';
 import analytics from '@/routes/analytics';
@@ -12,6 +13,7 @@ import dashboard from '@/routes/dashboard';
 import editIntegrations from '@/routes/integrations/edit';
 import editProfile from '@/routes/profile/edit';
 import editSecurity from '@/routes/security/edit';
+import usersIndex from '@/routes/users/index/index';
 import type { NavItem } from '@/types';
 
 /**
@@ -41,6 +43,12 @@ export const mainNavigation = (
                 href: localizedRoute(editIntegrations, locale)(),
                 icon: Blocks,
                 permission: 'manage-integrations',
+            },
+            {
+                title: 'Users',
+                href: localizedRoute(usersIndex, locale)(),
+                icon: Users,
+                permission: 'manage-users',
             },
         ],
     },

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -44,7 +45,10 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * An install that has finished setup. With no accounts, every page leads to the setup screen.
+ */
+function installed(): void
 {
-    // ..
+    User::factory()->create();
 }

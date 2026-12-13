@@ -65,6 +65,10 @@ export function PageHeader({
 function PageTabs({ items }: { items: NavItem[] }) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const { t } = useTranslation();
+    // The deepest match wins, so /users/roles marks Roles, not also Users.
+    const active = items
+        .filter((item) => isCurrentOrParentUrl(item.href))
+        .sort((a, b) => toUrl(b.href).length - toUrl(a.href).length)[0];
 
     return (
         <nav
@@ -72,7 +76,7 @@ function PageTabs({ items }: { items: NavItem[] }) {
             aria-label={t('Sections')}
         >
             {items.map((item) => {
-                const isActive = isCurrentOrParentUrl(item.href);
+                const isActive = item === active;
 
                 return (
                     <Link

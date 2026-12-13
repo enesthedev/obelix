@@ -9,6 +9,8 @@ beforeEach(function () {
 });
 
 test('two factor challenge redirects to login when not authenticated', function () {
+    installed();
+
     $response = $this->get(route('two-factor.login'));
 
     $response->assertRedirect(route('login'));

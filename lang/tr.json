@@ -322,5 +322,9 @@
     "You are receiving this email because we received a password reset request for your account.": "Hesabınız adına bir parola sıfırlama talebi aldığımız için bu e-postayı alıyorsunuz.",
     "You left the team \":name\"": "\":name\" ekibinden ayrıldınız",
     "You've been invited to join :teamName": ":teamName ekibine katılmaya davet edildiniz",
-    "Your app is running.": "Uygulamanız çalışıyor."
+    "Your app is running.": "Uygulamanız çalışıyor.",
+    "Set up": "Kurulum",
+    "Create super admin": "Süper yöneticiyi oluştur",
+    "Welcome! Set up your app": "Hoş geldiniz! Uygulamanızı kurun",
+    "Create the first account. It becomes the super admin, who can do everything and manage other users.": "İlk hesabı oluşturun. Bu hesap her şeyi yapabilen ve diğer kullanıcıları yöneten süper yönetici olur."
 }

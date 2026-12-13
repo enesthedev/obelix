@@ -45,6 +45,8 @@ test('crossing login forces a reload into the private bundle', function () {
 });
 
 test('pages load the bundle that matches the session', function () {
+    installed();
+
     // Read the built manifests even while `composer dev` is running.
     ViteFacade::useHotFile(storage_path('framework/testing-no-hot'));
 

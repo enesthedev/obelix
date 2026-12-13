@@ -10,6 +10,8 @@ beforeEach(function () {
 });
 
 test('registration screen can be rendered', function () {
+    installed();
+
     $response = $this->get(route('register'));
 
     $response->assertOk();

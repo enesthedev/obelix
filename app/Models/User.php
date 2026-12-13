@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Locale;
+use App\Enums\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
@@ -15,6 +16,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Permission\Models\Role as RoleModel;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -57,5 +59,39 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function preferredLocale(): ?string
     {
         return $this->locale?->value;
+    }
+
+    /** The account made on the setup screen, and anyone given its role: holds every permission, always. */
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasRole(Role::Admin);
+    }
+
+    /**
+     * Delegation stays within what you hold: a super admin hands out every permission, anyone else only their own, so
+     * nobody can raise an account, theirs included, above themselves.
+     *
+     * @param  iterable<string>  $permissions
+     */
+    public function canGrant(iterable $permissions): bool
+    {
+        return $this->isSuperAdmin()
+            || collect($permissions)->diff($this->getAllPermissions()->pluck('name'))->isEmpty();
+    }
+
+    /** Whether this user may give someone the role. Only a super admin makes another one. */
+    public function canAssign(RoleModel $role): bool
+    {
+        return $role->name === Role::Admin->value
+            ? $this->isSuperAdmin()
+            : $this->canGrant($role->permissions->pluck('name'));
+    }
+
+    /** Whether this user may edit or delete the account. Only a super admin touches a super admin. */
+    public function canManage(self $user): bool
+    {
+        return $user->isSuperAdmin()
+            ? $this->isSuperAdmin()
+            : $this->canGrant($user->getAllPermissions()->pluck('name'));
     }
 }

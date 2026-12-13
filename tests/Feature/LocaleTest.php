@@ -5,6 +5,8 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('guests get the default language, or their browser language', function () {
+    installed();
+
     $this->get(route('login'))
         ->assertInertia(fn (Assert $page) => $page->where('locale', 'en'));
 
@@ -13,6 +15,8 @@ test('guests get the default language, or their browser language', function () {
 });
 
 test('a guest switches language for the session', function () {
+    installed();
+
     $this->from(route('login'))->put(route('locale.update'), ['locale' => 'tr'])
         ->assertRedirect(route('login'));
 
@@ -44,6 +48,8 @@ test('validation messages follow the language', function () {
 });
 
 test('guests are not sent the signed-in strings', function () {
+    installed();
+
     $this->withSession(['locale' => 'tr'])->get(route('login'))
         ->assertInertia(fn (Assert $page) => $page->missing('translations.Open analytics'));
 
